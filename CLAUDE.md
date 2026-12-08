@@ -21,7 +21,7 @@ MAX98357A speaker amp, AHT20, 2.9" e-paper, WS2812B ring. The node captures and 
 
 ## Gates (one Linear issue + one PR each)
 
-Linear: team **SQU** (Squarewave), project **Neural Node v1** (P-SQU-1). Update the issue when a gate opens or closes. The new workspace numbers issues from SQU-1 again, so SQU-17…47 in the git history belong to the old one.
+Linear: team **SQU** (Squarewave), project **Neural Node v1** (P-SQU-1). Update the issue when a gate opens or closes. **Session start:** `git pull` on main, then list open SQU issues labelled `claude`; that label is Chris assigning work to Claude (Claude acts through Chris's account, so it can't be a member). Comment on the issue when the session ends. The new workspace numbers issues from SQU-1 again, so SQU-17…47 in the git history belong to the old one.
 
 1. **Requirements**: `docs/requirements.md` with no open DECIDE items for this rev.
 2. **Schematic**: Claude draws it. `tools/kicad_export.sh check hw/neural-node <rev>` gives 0 ERC errors. Every IC checked against its datasheet. Chris reviews the PDF.
