@@ -1,29 +1,38 @@
-# Jarvis Room Node
+# Neural Node
 
-An ESP32-S3 voice assistant and room sensor for [Home Assistant](https://www.home-assistant.io/),
-built on [ESPHome](https://esphome.io/). Wake word ("hey jarvis") on the device, temperature
-and humidity, e-ink display, LED status ring.
+A low-cost ESP32-S3 voice and room-sensor node for [Home Assistant](https://www.home-assistant.io/),
+built on [ESPHome](https://esphome.io/). Wake word on the device; speech and LLM on a separate
+Neural Core. Temperature and humidity, e-ink display, LED status ring.
 
-**Status:** breadboard works end to end. Next: rev A PCB in KiCad.
+**Status:** breadboard works end to end. v1 board = Rev A (routed, archived in
+[`releases/rev-a/`](releases/rev-a/)) plus the changes in [`docs/requirements.md`](docs/requirements.md).
 
 ## Repo
 
 | Path | What |
 |---|---|
-| [`room-node.yaml`](room-node.yaml) | ESPHome firmware (breadboard pins) |
-| [`docs/breadboard.md`](docs/breadboard.md) | Breadboard wiring |
-| [`docs/pcb/pinout.md`](docs/pcb/pinout.md) | Rev A PCB pinout |
-| [`docs/pcb/schematic.md`](docs/pcb/schematic.md) | Rev A schematic, sheet by sheet — draw from this |
-| [`docs/pcb/layout.md`](docs/pcb/layout.md) | Rev A board (placed + routed), assembly and bring-up |
-| [`docs/enclosure.md`](docs/enclosure.md) | Enclosure notes |
-| `kicad/room-node/` | KiCad project |
-| `reports/bom/rev-a-bom-lcsc.csv` | Rev A BOM with LCSC numbers |
-| `models/` | Wake word model |
+| [`docs/requirements.md`](docs/requirements.md) | What v1 must do, open decisions |
+| [`docs/decisions/`](docs/decisions/) | Why things are the way they are |
+| [`mech/interface.yaml`](mech/interface.yaml) | Board outline, holes, edge parts: shared by KiCad and FreeCAD |
+| `hw/neural-node/` | KiCad project (`hw/lib/` = project libraries) |
+| [`fw/neural-node.yaml`](fw/neural-node.yaml) | ESPHome firmware |
+| [`bringup/`](bringup/) | Bring-up plans and scope captures |
+| `releases/` | Fab packages, one folder per rev |
+| `tools/` | Export, interface check, run logger |
+
+Workflow and gates: [`CLAUDE.md`](CLAUDE.md).
 
 ## Flash
 
-1. Copy `secrets.yaml.example` to `secrets.yaml` and fill it in. Git ignores it.
-2. `esphome run room-node.yaml` — USB the first time, then OTA (192.168.1.50).
+1. Copy `fw/secrets.yaml.example` to `fw/secrets.yaml` and fill it in. Git ignores it.
+2. `esphome run fw/neural-node.yaml`: USB the first time, then OTA (192.168.1.50).
 3. Home Assistant finds the node. Assign an Assist pipeline under **Settings → Voice assistants**.
+
+## Check the hardware
+
+```sh
+tools/kicad_export.sh check hw/neural-node v1     # ERC, DRC, schematic PDF -> build/v1/
+python3 tools/interface_to_kicad.py check         # board vs mech/interface.yaml
+```
 
 Built by [Chris Boerner](https://boernerc20.me).

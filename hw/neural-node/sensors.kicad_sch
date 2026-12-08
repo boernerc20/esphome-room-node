@@ -5,9 +5,9 @@
 	(uuid "feb172e0-e032-56f4-945a-2712b1039293")
 	(paper "A4")
 	(title_block
-		(title "Room node rev A - Sensors")
+		(title "Neural Node v1 - Sensors")
 		(date "2026-10-01")
-		(rev "A")
+		(rev "v1")
 		(company "Squarewave Labs")
 		(comment 1 "Source: docs/pcb/schematic.md Sheet 5")
 		(comment 2 "Drawn by Iris (SQU-27). Chris reviews and tidies.")
@@ -895,7 +895,7 @@
 			(uuid "cf8069e4-ccb1-5f5a-840f-4eb62d6558b9")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "U6")
 					(unit 1)
@@ -1053,7 +1053,7 @@
 			(uuid "18d3afc3-ef59-5026-b46c-279bedba2ddc")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "#PWR056")
 					(unit 1)
@@ -1141,7 +1141,7 @@
 			(uuid "7962ace5-e929-5148-80d8-53cb0db84dd4")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "#PWR057")
 					(unit 1)
@@ -1233,7 +1233,7 @@
 			(uuid "a9911e64-57a8-56ca-9cc3-46973d18012c")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "C40")
 					(unit 1)
@@ -1310,7 +1310,7 @@
 			(uuid "7dffb2b8-185c-5f25-92e9-2208750eb99a")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "#PWR058")
 					(unit 1)
@@ -1387,7 +1387,7 @@
 			(uuid "b55e7305-3f93-554d-932e-89514aa81418")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "#PWR059")
 					(unit 1)
@@ -1503,7 +1503,7 @@
 			(uuid "b11acbc2-8ee9-5fbb-90c5-f1f038e20023")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "R40")
 					(unit 1)
@@ -1580,7 +1580,7 @@
 			(uuid "5440d76e-a977-5394-b4cd-8a445055649a")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "#PWR060")
 					(unit 1)
@@ -1718,7 +1718,7 @@
 			(uuid "87f9cda5-5f6e-5bcc-8974-f376fb58542c")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "R41")
 					(unit 1)
@@ -1795,7 +1795,7 @@
 			(uuid "689c6020-04a2-5d17-b4a1-0e37b3fe1192")
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
 					(reference "#PWR061")
 					(unit 1)

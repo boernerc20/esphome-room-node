@@ -15,7 +15,7 @@ import pcbnew
 from pcbnew import FromMM as mm, ToMM as T, VECTOR2I
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PCB = os.path.join(ROOT, 'kicad/room-node/room-node.kicad_pcb')
+PCB = os.environ.get('PCB', os.path.join(ROOT, 'hw/neural-node/neural-node.kicad_pcb'))
 CLR = 0.17                  # silk clearance 0.15 mm + a little margin
 EDGE = 0.32                 # silk to board edge 0.15 mm, kept generous
 

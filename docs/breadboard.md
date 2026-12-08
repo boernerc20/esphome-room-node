@@ -1,6 +1,6 @@
 # Breadboard wiring (as built, confirmed 2026-09-30)
 
-Pins match [`../room-node.yaml`](../room-node.yaml). Power: 5 V USB into the dev board.
+Pins match [`../fw/neural-node.yaml`](../fw/neural-node.yaml). Power: 5 V USB into the dev board.
 
 | Part | Wiring |
 |---|---|

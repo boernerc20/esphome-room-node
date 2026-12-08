@@ -192,6 +192,8 @@ light:
     num_leds: ${led_count}
     chipset: WS2812
     rgb_order: GRB
+    # 50% hard current cap (~0.8 A full white) — keeps a 2 A USB supply out of sag
+    color_correct: [50%, 50%, 50%]
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
     effects:
@@ -239,13 +241,18 @@ micro_wake_word:
     channels: 0
     gain_factor: 4
   stop_after_detection: true
-  # 2026-10-28: cutoff was 0.5, far below the model's tuned 0.97, so similar
-  # words also fired. Use the manifest default (0.97, sliding window 5). If it
-  # misses real "Hey Jarvis", lower in 0.01–0.02 steps, not below ~0.90.
   models:
     - model: hey_jarvis
+      # Model default is 0.97. 0.5 let similar words fire (2026-10-28) and a TV ad
+      # wake it twice and stream 17 s of commercial to the LLM (2026-11-15). 0.85 plus
+      # the VAD gate below is the current setting; tune it against the SQU-9 baseline,
+      # in 0.01-0.02 steps toward 0.97 if false wakes persist.
+      probability_cutoff: 0.85
+    # Second wake word -> HA "Home Commands" pipeline (Speech-to-Phrase, local
+    # intents) via the "Wake word 2" / "Assistant 2" selects. Added 2026-12-04.
+    - model: okay_nabu
   # Voice activity model: a detection only counts while speech is present, so
-  # TV noise, music and taps no longer trigger the pipeline.
+  # TV noise, music and taps no longer trigger the pipeline. (2026-10-28)
   vad:
   on_wake_word_detected:
     - if:
@@ -470,9 +477,13 @@ sensor:
       unit_of_measurement: "°F"
       filters:
         - lambda: return x * (9.0/5.0) + 32.0;
+        # Round the published value so Assist reads "74 degrees", not 74.2918701171875
+        - round: 0
     humidity:
       name: "${friendly_name} Humidity"
       id: room_humidity
+      filters:
+        - round: 0
     update_interval: 30s
 
   - platform: wifi_signal
