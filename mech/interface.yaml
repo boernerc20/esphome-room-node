@@ -1,0 +1,59 @@
+# Mechanical interface: the one file both CAD tools build from.
+#   KiCad:   python3 tools/interface_to_kicad.py apply   (outline, holes, locked edge parts)
+#            python3 tools/interface_to_kicad.py check   (board vs this file; run before every PR)
+#   FreeCAD: the enclosure model reads the same numbers through the MCP.
+# Change a number here, never only in one tool.
+#
+# Frame: millimetres. Origin = board bottom-left corner, parts side up, +x right, +y up
+# (FreeCAD convention). The script maps it onto the KiCad sheet at (100, 100).
+#
+# STATUS v1: positions copied from the Rev A board (2026-12-07). Height limits are TBD and
+# need the enclosure measurements.
+
+board:
+  name: neural-node
+  rev: v1
+  width: 89.5            # Waveshare 2.9" e-paper module outline; the board mounts behind it
+  height: 38.0
+  corner_radius: 1.0
+  thickness: 1.6
+
+# Mounting holes: the e-paper module's 4 x M2 pattern, 2.5 mm in from each corner. M2 standoffs.
+# plated: true adds a copper ring (ties the screw to GND).
+holes:
+  - {id: H1, x: 2.5,  y: 35.5, drill: 2.2, plated: false}
+  - {id: H2, x: 87.0, y: 35.5, drill: 2.2, plated: false}
+  - {id: H3, x: 2.5,  y: 2.5,  drill: 2.2, plated: false}
+  - {id: H4, x: 87.0, y: 2.5,  drill: 2.2, plated: false}
+
+# Parts whose position the enclosure depends on. `apply` places and locks them if the
+# footprint is on the board. x, y = footprint anchor. side: top | bottom. rot in degrees (KiCad).
+# opening = enclosure cut-out at the wall, centred on the part.
+fixed_parts:
+  - {ref: J1,  what: USB-C,                 x: 9.16, y: 21.97, rot: -90, side: top, edge: left,   opening: {w: 9.5, h: 3.5}}
+  - {ref: J3,  what: e-paper cable (8p PH), x: 84.5, y: 20.5,  rot: 90,  side: top, edge: right}
+  - {ref: J4,  what: LED ring (3p XH),      x: 24.0, y: 9.55,  rot: 0,   side: top, edge: bottom, opening: {w: 10.0, h: TBD}}
+  - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top}
+  - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top}   # sealed path from the port hole to the case
+  - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top}  # same gasket path; 31.5 mm from MK1
+  - {ref: U6,  what: AHT20, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}
+
+# Areas the enclosure or RF needs kept clear. layers: copper | all
+keepouts:
+  # The WROOM-1 antenna hangs 6.05 mm past the top edge, so it is clear of all board copper by design
+  # (pours under the module body are intended). This keepout is for the enclosure: no metal, screws or
+  # thick walls in it.
+  - {name: antenna, x: 18.95, y: 38.0, w: 18.1, h: 6.05, layers: all}
+
+# Stack: the board hangs behind the e-paper module (mech/parts/waveshare-2.9in-epaper-v2.step) on
+# 4 x M2 hex standoffs. The bottom side faces the display, the parts face the back of the case.
+# Fit check: mech/freecad/stack-v1.FCStd, numbers in mech/parts/README.md.
+stack:
+  display: mech/parts/waveshare-2.9in-epaper-v2.step
+  standoff: 8.0          # M2 hex, female-female. 6 mm collides with the display's 8-pin connector (5.8 mm tall)
+  parts_side: away_from_display
+
+# Tallest part allowed per side, measured from the board surface (mm).
+height_limits:
+  top: 7.0      # parts side, up to the case back wall. Tallest: J4 XH side-entry (~6.1 mm, model; confirm on the part). Bulk caps 5.4 mm
+  bottom: 2.0   # display side: 8 mm standoff - 5.8 mm display connector; THT leads trimmed to <= 2 mm

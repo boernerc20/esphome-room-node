@@ -192,6 +192,8 @@ light:
     num_leds: ${led_count}
     chipset: WS2812
     rgb_order: GRB
+    # 50% hard current cap (~0.8 A full white) — keeps a 2 A USB supply out of sag
+    color_correct: [50%, 50%, 50%]
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
     effects:
@@ -241,7 +243,12 @@ micro_wake_word:
   stop_after_detection: true
   models:
     - model: hey_jarvis
-      probability_cutoff: 0.5
+      # Model default is 0.97. 0.5 let a TV ad wake it twice (2026-11-15) and
+      # stream 17 s of commercial to the LLM. Raise toward 0.97 if false wakes persist.
+      probability_cutoff: 0.85
+    # Second wake word -> HA "Home Commands" pipeline (Speech-to-Phrase, local
+    # intents) via the "Wake word 2" / "Assistant 2" selects. Added 2026-12-04.
+    - model: okay_nabu
   on_wake_word_detected:
     - if:
         condition:
@@ -450,9 +457,13 @@ sensor:
       unit_of_measurement: "°F"
       filters:
         - lambda: return x * (9.0/5.0) + 32.0;
+        # Round the published value so Assist reads "74 degrees", not 74.2918701171875
+        - round: 0
     humidity:
       name: "${friendly_name} Humidity"
       id: room_humidity
+      filters:
+        - round: 0
     update_interval: 30s
 
   - platform: wifi_signal

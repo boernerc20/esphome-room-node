@@ -5,9 +5,9 @@
 	(uuid "6d179eb5-7270-43ed-87f9-4c8c8f594a50")
 	(paper "A4")
 	(title_block
-		(title "Room node rev A")
+		(title "Neural Node v1")
 		(date "2026-10-01")
-		(rev "A")
+		(rev "v1")
 		(company "Squarewave Labs")
 		(comment 1 "Hierarchy: 6 sheets, connected by global labels")
 	)
@@ -62,7 +62,7 @@
 			)
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50"
 					(page "3")
 				)
@@ -108,7 +108,7 @@
 			)
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50"
 					(page "2")
 				)
@@ -154,7 +154,7 @@
 			)
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50"
 					(page "5")
 				)
@@ -200,7 +200,7 @@
 			)
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50"
 					(page "4")
 				)
@@ -246,7 +246,7 @@
 			)
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50"
 					(page "6")
 				)
@@ -292,7 +292,7 @@
 			)
 		)
 		(instances
-			(project "room-node"
+			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50"
 					(page "7")
 				)

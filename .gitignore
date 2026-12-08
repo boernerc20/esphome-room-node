@@ -37,3 +37,9 @@ docs/datasheets/*.pdf
 
 # Python bytecode from tools/
 __pycache__/
+
+# tools/kicad_export.sh check output (fab output goes to releases/<rev>/ and is committed)
+build/
+
+# FreeCAD backups
+*.FCBak
