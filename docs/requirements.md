@@ -22,8 +22,8 @@ routed and DRC-clean. v1 = Rev A + the changes below. That is days of work, not 
 | MCU | ESP32-S3-WROOM-1-N16R8 | — |
 | Power in | USB-C 5 V, CC sense on GPIO1, USBLC6 ESD | — |
 | 3V3 | LDO | — |
-| Mic | SPH0645LM4H (MK1, left channel) | — |
-| Mic 2 | SPH0645LM4H footprint (MK2, right channel, same I2S bus), own port hole + gasket seat | **New, fitting optional** ([0003](decisions/0003-keep-sph0645.md)). Spacing from MK1 TBD (layout) |
+| Mic | TDK ICS-43434 (MK1, left channel) | **SPH0645LM4H-B obsolete → ICS-43434**, same footprint and pinout ([0004](decisions/0004-ics43434.md)) |
+| Mic 2 | ICS-43434 footprint (MK2, right channel, same I2S bus), own port hole + gasket seat | **New, fitting optional** ([0003](decisions/0003-keep-sph0645.md)). Spacing from MK1 TBD (layout) |
 | Speaker | MAX98357A + Dayton CE32A-8 | — |
 | Room sensor | AHT20 (I2C) | — |
 | Display | Waveshare 2.9" e-paper (SPI) | — |
@@ -36,6 +36,7 @@ routed and DRC-clean. v1 = Rev A + the changes below. That is days of work, not 
 - ~~D1~~ **Settled 2026-12-07:** the Rev A project is the single working copy in `hw/neural-node/`. Chris's Nov 4 practice redraw is kept outside the repo in `~/projects/kicad-practice/`.
 - ~~D2~~ **Settled 2026-12-07:** add the MK2 footprint.
 - ~~D3~~ **Settled 2026-12-07:** keep the Waveshare 2.9" e-paper V2. The board is designed around its STEP (`mech/parts/`). Hole pattern confirmed, 8 mm M2 standoffs.
+- ~~D6~~ **Settled 2026-12-09:** mic = TDK ICS-43434 for MK1/MK2 ([0004](decisions/0004-ics43434.md), SQU-6). PCB needs *Update from Schematic* (footprint swap, pads identical).
 - ~~D5~~ **Settled 2026-12-07: low-profile bulk caps** for a thinner node. C30 (1000 µF, 10 × 16 THT) becomes C30 + C32, 2 × 220 µF 10 V SMD 6.3 × 5.4 mm (KNSCHA RVT220UF10V67RV0037, LCSC C2833309). C20 (470 µF, 8 × 11.5 THT) becomes 1 × the same part.
   Risk: the ripple rating is only 70 mA at 120 Hz per cap. Bring-up steps 10 and 12 check +5 V ripple and can temperature. If either fails, the fallback is a 6.3 × 7.7 mm can (2.3 mm taller).
 

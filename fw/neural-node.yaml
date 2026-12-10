@@ -78,6 +78,9 @@ i2s_audio:
 # Same GPIOs: BCLK->GPIO4, LRCL->GPIO5, DOUT->GPIO6, SEL->GND (left), 3V->3V3.
 # SPH0645 sends 18-bit data in a 32-bit slot with a large DC offset, so keep
 # bits_per_sample 32bit and correct_dc_offset on.
+# v1 boards use the TDK ICS-43434 (SPH0645 obsolete, docs/decisions/0004): 24-bit
+# standard I2S in the same 32-bit slot, LR=GND = left. Same config; at 16 kHz the
+# mic runs in its low-power mode. correct_dc_offset is harmless on it.
 microphone:
   - platform: i2s_audio
     id: mic
