@@ -32,10 +32,10 @@ holes:
 fixed_parts:
   - {ref: J1,  what: USB-C,                 x: 9.16, y: 21.97, rot: -90, side: top, edge: left,   opening: {w: 9.5, h: 3.5}}
   - {ref: J3,  what: e-paper cable (8p PH), x: 84.5, y: 20.5,  rot: 90,  side: top, edge: right}
-  - {ref: J4,  what: LED ring (3p XH),      x: 24.0, y: 9.55,  rot: 0,   side: top, edge: bottom, opening: {w: 10.0, h: TBD}}
+  - {ref: J4,  what: LED ring (3p XH),      x: 24.0, y: 9.55,  rot: 0,   side: top, edge: bottom}   # cable stays inside the case (enclosure v1), no slot
   - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top}
-  - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top}   # sealed path from the port hole to the case
-  - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top}  # same gasket path; 31.5 mm from MK1
+  - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top, port: {x: 8.5, y: 2.49}}   # sealed path from the port hole to the case
+  - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top, port: {x: 39.29, y: 2.8}}  # same gasket path; 30.8 mm from MK1
   - {ref: U6,  what: SHT40, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}
 
 # Areas the enclosure or RF needs kept clear. layers: copper | all
@@ -57,3 +57,44 @@ stack:
 height_limits:
   top: 7.0      # parts side, up to the case back wall. Tallest: J4 XH side-entry 6.1 mm (DigiKey insulation height) and bulk caps C20/C30/C32 Panasonic EEE-FT 6.1 mm seated (3D model shows 5.4)
   bottom: 2.0   # display side: 8 mm standoff - 5.8 mm display connector; THT leads trimmed to <= 2 mm
+
+# Enclosure v1 (SQU-8, mech/freecad/enclosure-v1.FCStd, built by tools/mech_enclosure.py).
+# Frame: the stack frame of stack-v1 (origin = display centre, +x right SEEN FROM THE FRONT, +y up,
+# +z out of the display face). Seen from the front the board is mirrored: USB-C and MK1 are on the
+# RIGHT, J2/J3 on the LEFT. Board (bx, by) -> stack (board.width/2 - bx, by - board.height/2).
+enclosure:
+  mount: wall            # D4, settled 2026-12-09: flush wall slab, hangs on 2 keyholes
+  wall: 1.6              # side, top, bottom walls
+  front_wall: 2.0        # over the display; the glass sits against its inner face
+  back_wall: 2.0         # back plate (separate part, carries the keyholes)
+  corner_radius: 3.0
+  back_air: 0.4          # height_limits.top to the back plate (tallest real part is 6.1, so 1.3 mm)
+  stack_gap: 0.4         # display module edge to the LED channel's inner wall: these walls locate the display in x/y
+  top_air: 2.0           # antenna tip to the top wall (keepout: no metal, no thick walls)
+  window: {w: 66.9, h: 29.1, dx: 0.0, dy: 0.0, chamfer: 1.0}   # active area; dx/dy offset from the glass centre TBD (measure the panel)
+  led_channel:           # WS2812B strip, U-shape round the display: left, bottom, right. Top run left out (antenna)
+    shape: U
+    strip_w: 12.0        # TBD: Chris's strip (144/m strips are usually 12 mm, 60/m 10 mm)
+    slot_clear: 0.5      # slot = channel = strip_w + this: the strip drops in from the front
+    inner_wall: 1.2
+    plug: 0.5            # PETG diffuser plug reaches this far behind the front wall
+    cap: {overlap: 0.8, t: 0.8}   # diffuser cap, proud of the front face, glued in after the strip
+    floor: 1.2
+    mix_gap: 1.5         # diffuser plug to the LED face
+    strip_height: 2.5    # strip + LED
+    pitch: 6.94          # TBD: Chris's strip; 144/m assumed. 27 px x 6.94 = 187 mm
+  speaker:
+    side: left           # seen from the front = the J2 side, far from MK1
+    chamber: {w: 38.0, h: 44.0}   # inside; sealed, 20-30 cc net of the speaker (script prints it)
+    baffle: 2.0          # pad behind the front wall: the screws need 4 mm of plastic
+    seal: 1.0            # chamber walls stop this short of the back plate: 1.5 mm closed-cell foam strip
+    cutout: 31.5
+    grille_hole: 1.5
+    grille_pitch: 2.6
+    grille_dia: 27.0     # cone
+  mic_boot: {w: 6.0, bore: 1.6, foam: 1.0, wall_min: 0.9}   # separate part, clamped between display and board
+  usb_opening: {w: 13.0, h: 8.0}   # plug overmould, not the receptacle: the plug enters 16 mm deep
+  vent: {slot: 1.2, pitch: 3.0, n: 5, len: 7.0}             # bottom wall under U6, top wall above the LDO
+  boss: {d: 6.0, pilot: 1.6}       # M2 self-tap, back plate to shell
+  keyhole: {head: 8.0, shank: 4.0, len: 6.0, cup: 3.5, y: -19.5}   # head centre y; one in the speaker chamber, one behind the right LED run
+  clamp_post: {d: 5.0, head_h: 1.3, pad: 0.5}   # back plate posts press the board-side M2 screw heads (0.5 mm rubber pad): stack clamped to the front wall
