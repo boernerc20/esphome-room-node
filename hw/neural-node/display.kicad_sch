@@ -863,6 +863,17 @@
 				)
 			)
 		)
+		(property "DigiKey" "455-S8B-PH-SM4-TBCT-ND"
+			(at 203.2 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "52cf27a9-e020-52a6-a51f-778338f5b0a1")
 		)
@@ -1441,6 +1452,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 162.56 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 162.56 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 162.56 77.47 0)
 			(hide yes)
 			(show_name no)

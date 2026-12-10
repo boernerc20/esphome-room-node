@@ -1395,7 +1395,7 @@
 				)
 			)
 		)
-		(property "MPN" "Analog Devices MAX98357AETE+"
+		(property "MPN" "Analog Devices MAX98357AETE+T"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1407,6 +1407,17 @@
 			)
 		)
 		(property "LCSC" "C910544"
+			(at 152.4 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "MAX98357AETE+TCT-ND"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1701,6 +1712,28 @@
 			)
 		)
 		(property "LCSC" "C25803"
+			(at 111.76 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P100KHCT-ND"
+			(at 111.76 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-3EKF1003V"
 			(at 111.76 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -2243,6 +2276,17 @@
 				)
 			)
 		)
+		(property "DigiKey" "455-B2B-PH-SM4-TBCT-ND"
+			(at 185.42 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "68d8f80c-9611-5f95-abc3-525d3c4253fd")
 		)
@@ -2358,7 +2402,7 @@
 				)
 			)
 		)
-		(property "MPN" "KNSCHA RVT220UF10V67RV0037"
+		(property "MPN" "Panasonic EEE-FT1A221AP"
 			(at 208.28 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -2369,7 +2413,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2833309"
+		(property "LCSC" ""
+			(at 208.28 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P15084CT-ND"
 			(at 208.28 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -2626,6 +2681,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 228.6 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
+			(at 228.6 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "dccf9b5e-d44e-5f97-99ad-c8779093e010")
 		)
@@ -2862,6 +2939,28 @@
 			)
 		)
 		(property "LCSC" "C15850"
+			(at 248.92 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-CL21A106KOQNNNGCT-ND"
+			(at 248.92 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21A106KOQNNNG"
 			(at 248.92 72.39 0)
 			(hide yes)
 			(show_name no)

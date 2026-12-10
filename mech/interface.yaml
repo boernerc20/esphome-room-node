@@ -36,7 +36,7 @@ fixed_parts:
   - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top}
   - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top}   # sealed path from the port hole to the case
   - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top}  # same gasket path; 31.5 mm from MK1
-  - {ref: U6,  what: AHT20, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}
+  - {ref: U6,  what: SHT40, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}
 
 # Areas the enclosure or RF needs kept clear. layers: copper | all
 keepouts:
@@ -55,5 +55,5 @@ stack:
 
 # Tallest part allowed per side, measured from the board surface (mm).
 height_limits:
-  top: 7.0      # parts side, up to the case back wall. Tallest: J4 XH side-entry (~6.1 mm, model; confirm on the part). Bulk caps 5.4 mm
+  top: 7.0      # parts side, up to the case back wall. Tallest: J4 XH side-entry 6.1 mm (DigiKey insulation height) and bulk caps C20/C30/C32 Panasonic EEE-FT 6.1 mm seated (3D model shows 5.4)
   bottom: 2.0   # display side: 8 mm standoff - 5.8 mm display connector; THT leads trimmed to <= 2 mm

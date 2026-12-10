@@ -40,7 +40,7 @@ Linear: team **SQU** (Squarewave), project **Neural Node v1** (P-SQU-1). Update 
 
 - Mechanical numbers change in `mech/interface.yaml` first, never only in KiCad or FreeCAD.
 - Hand-assembly revs: 0603 minimum, no BGA or fine-pitch QFN.
-- Every symbol that gets populated carries an `LCSC` field (the export uses it for the BOM).
+- Every symbol that gets populated carries `MPN` and `DigiKey` fields (cut-tape part number). All parts are ordered from DigiKey; `tools/buy_list.py` and the fab BOM read these. The old `LCSC` fields are kept as a second source only.
 - Scope (Rigol): read-only, single/wave/measure only. Chris presses STOP. Never re-arm.
 - Do not rename `name: room-node` in `fw/neural-node.yaml`: it would change the HA entity IDs.
 - Rev A (routed) is at tag `rev-a-sph0645`. Its docs and outputs are in `releases/rev-a/`. v1 = Rev A + the changes in `docs/requirements.md`.

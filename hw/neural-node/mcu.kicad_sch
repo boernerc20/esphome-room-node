@@ -3662,6 +3662,17 @@
 				)
 			)
 		)
+		(property "DigiKey" "2073-USB4085-GF-ACT-ND"
+			(at 50.8 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "A1"
 			(uuid "bf8139f2-d72b-5122-9494-7aa7677105e2")
 		)
@@ -3921,6 +3932,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-CL21A106KOQNNNGCT-ND"
+			(at 91.44 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21A106KOQNNNG"
+			(at 91.44 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "caacad7d-4f7b-5351-a4d2-d02aaec304cb")
 		)
@@ -4080,6 +4113,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 106.68 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 106.68 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 106.68 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4664,6 +4719,17 @@
 				)
 			)
 		)
+		(property "DigiKey" "497-5235-1-ND"
+			(at 127 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "4efdcd86-fd77-535b-9eb1-dbfc1abadfff")
 		)
@@ -5142,6 +5208,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-5.10KHRCT-ND"
+			(at 50.8 135.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-075K1L"
+			(at 50.8 135.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "076cedf9-8a33-5acc-a456-9322fbb38d2b")
 		)
@@ -5299,6 +5387,28 @@
 			)
 		)
 		(property "LCSC" "C25803"
+			(at 54.61 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P100KHCT-ND"
+			(at 54.61 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-3EKF1003V"
 			(at 54.61 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -5477,6 +5587,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-5.10KHRCT-ND"
+			(at 50.8 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-075K1L"
+			(at 50.8 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "bad43e33-fbd2-5685-98a7-deaef01541c6")
 		)
@@ -5644,6 +5776,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "P100KHCT-ND"
+			(at 54.61 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-3EKF1003V"
+			(at 54.61 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f8792e64-6469-5b2e-95c4-355360b7edef")
 		)
@@ -5744,7 +5898,7 @@
 				)
 			)
 		)
-		(property "Value" "AP7361C-33ER-13"
+		(property "Value" "TLV1117LV33DCYR"
 			(at 182.88 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5765,7 +5919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.diodes.com/datasheets/AP1117.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf"
 			(at 182.88 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5776,7 +5930,7 @@
 				)
 			)
 		)
-		(property "Description" "1A Low Dropout regulator, positive, 3.3V fixed output, SOT-223"
+		(property "Description" "1A LDO, 3.3V fixed, 1117 pinout (1 GND, 2/tab OUT, 3 IN), SOT-223"
 			(at 182.88 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5787,7 +5941,7 @@
 				)
 			)
 		)
-		(property "MPN" "Diodes AP7361C-33ER-13"
+		(property "MPN" "TI TLV1117LV33DCYR"
 			(at 182.88 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5798,7 +5952,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C3743528"
+		(property "LCSC" ""
+			(at 182.88 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "296-28778-1-ND"
 			(at 182.88 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5999,6 +6164,28 @@
 			)
 		)
 		(property "LCSC" "C15849"
+			(at 167.64 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1860-1-ND"
+			(at 167.64 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10A105KB8NNNC"
 			(at 167.64 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -6300,6 +6487,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-2910-1-ND"
+			(at 198.12 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21A226MPQNNNE"
+			(at 198.12 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "16f39d2d-c00b-5d8c-a916-2d2a3a1f0ed8")
 		)
@@ -6459,6 +6668,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 213.36 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 213.36 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 213.36 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -6750,6 +6981,17 @@
 			)
 		)
 		(property "LCSC" "C2913202"
+			(at 203.2 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "5407-ESP32-S3-WROOM-1-N16R8CT-ND"
 			(at 203.2 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -7102,6 +7344,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-2910-1-ND"
+			(at 228.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21A226MPQNNNE"
+			(at 228.6 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "4b51e90b-d7c0-55cf-9412-210be217b11f")
 		)
@@ -7261,6 +7525,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 243.84 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 243.84 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 243.84 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -8396,6 +8682,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 142.24 135.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
+			(at 142.24 135.89 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "59a6ed9f-dbaf-5a43-9c82-1b00f3378194")
 		)
@@ -8624,6 +8932,28 @@
 			)
 		)
 		(property "LCSC" "C25804"
+			(at 40.64 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "311-10.0KHRCT-ND"
+			(at 40.64 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-0710KL"
 			(at 40.64 204.47 0)
 			(hide yes)
 			(show_name no)
@@ -8866,6 +9196,17 @@
 				)
 			)
 		)
+		(property "DigiKey" "EG2531CT-ND"
+			(at 55.88 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c9ab9027-910d-5887-9833-dc916c269367")
 		)
@@ -9041,6 +9382,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-1860-1-ND"
+			(at 40.64 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10A105KB8NNNC"
+			(at 40.64 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9480d894-6274-5c21-94b1-8db8f47f136f")
 		)
@@ -9200,6 +9563,28 @@
 			)
 		)
 		(property "LCSC" "C25804"
+			(at 91.44 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "311-10.0KHRCT-ND"
+			(at 91.44 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-0710KL"
 			(at 91.44 204.47 0)
 			(hide yes)
 			(show_name no)
@@ -9432,6 +9817,17 @@
 			)
 		)
 		(property "LCSC" "C2886898"
+			(at 106.68 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "EG2531CT-ND"
 			(at 106.68 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -11186,6 +11582,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-1.00KHRCT-ND"
+			(at 228.6 207.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-071KL"
+			(at 228.6 207.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5b1e0e4a-8da9-48bf-965b-fcf5eff612dc")
 		)
@@ -11223,7 +11641,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "KT-0805G green"
+		(property "Value" "LTST-C171GKT green"
 			(at 232.41 215.9 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11267,7 +11685,7 @@
 				)
 			)
 		)
-		(property "MPN" "KT-0805G"
+		(property "MPN" "Lite-On LTST-C171GKT"
 			(at 228.6 214.63 0)
 			(hide yes)
 			(show_name no)
@@ -11278,7 +11696,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2297"
+		(property "LCSC" ""
+			(at 228.6 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "160-1423-1-ND"
 			(at 228.6 214.63 0)
 			(hide yes)
 			(show_name no)

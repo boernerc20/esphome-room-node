@@ -36,11 +36,12 @@ if [[ $mode == fab ]]; then
   (cd "$tmp" && zip -q "$OLDPWD/$out/fab/$name-$rev-gerbers.zip" ./*)
   rm -rf "$tmp"
 
-  # JLCPCB assembly format. Symbols carry the LCSC part number in an "LCSC" field.
+  # Parts come from DigiKey (hand assembly, no PCBA). Symbols carry the DigiKey part number
+  # in a "DigiKey" field and the manufacturer part number in "MPN".
   kicad-cli sch export bom "$sch" --exclude-dnp \
-    --fields 'Value,Reference,Footprint,LCSC,${QUANTITY}' \
-    --labels 'Comment,Designator,Footprint,LCSC,Qty' \
-    --group-by 'Value,Footprint,LCSC' --ref-range-delimiter '' \
+    --fields 'Value,Reference,Footprint,MPN,DigiKey,${QUANTITY}' \
+    --labels 'Comment,Designator,Footprint,MPN,DigiKey,Qty' \
+    --group-by 'Value,Footprint,MPN,DigiKey' --ref-range-delimiter '' \
     -o "$out/bom/$name-$rev-bom.csv" >/dev/null
   kicad-cli pcb export pos "$pcb" --format csv --units mm --side both --exclude-dnp \
     -o "$out/bom/$name-$rev-cpl.csv" >/dev/null

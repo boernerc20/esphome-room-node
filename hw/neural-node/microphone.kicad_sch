@@ -13,6 +13,235 @@
 		(comment 2 "Drawn by Iris (SQU-27). Chris reviews and tidies.")
 	)
 	(lib_symbols
+	(symbol "Sensor_Audio:ICS-43434"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "MK"
+				(at -7.62 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "ICS-43434"
+				(at 1.27 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Sensor_Audio:InvenSense_ICS-43434-6_3.5x2.65mm"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.invensense.com/wp-content/uploads/2016/02/DS-000069-ICS-43434-v1.2.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "TDK InvenSense MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "microphone MEMS 24bit I2S ICS-43434 TDK InvenSense"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "InvenSense*ICS*43434*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ICS-43434_1_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 1.27) (xy -5.08 -1.27)
+					)
+					(stroke
+						(width 0.381)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -3.81 0)
+					(radius 1.27)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin input line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name "WS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "LR"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name "SCK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 7.62 270)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "SD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	(symbol "Connector:TestPoint"
 			(pin_numbers
 				(hide yes)
@@ -126,236 +355,6 @@
 						)
 					)
 					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Sensor_Audio:SPH0645LM4H"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "MK"
-				(at -7.62 6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "SPH0645LM4H"
-				(at 1.27 6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Sensor_Audio:Knowles_SPH0645LM4H-6_3.5x2.65mm"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.knowles.com/docs/default-source/default-document-library/sph0645lm4h-1-datasheet.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Knowles MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "microphone MEMS I2S 24bit Knowles SPH0645LM4H Crawford"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Knowles*SPH0645LM4H*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SPH0645LM4H_1_1"
-				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -5.08 1.27)
-						(xy -5.08 -1.27)
-					)
-					(stroke
-						(width 0.381)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center -3.81 0)
-					(radius 1.27)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin input line
-					(at 10.16 2.54 180)
-					(length 2.54)
-					(name "WS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 2.54 0)
-					(length 2.54)
-					(name "SEL"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -7.62 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name "BCLK"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 7.62 270)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name "DATA"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -926,7 +925,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "I2S MEMS microphone (SPH0645LM4H-B)"
+	(text "I2S MEMS microphone (ICS-43434)"
 		(exclude_from_sim no)
 		(at 25.4 25.4 0)
 		(effects
@@ -939,7 +938,7 @@
 		(uuid "47791150-7150-51ee-8f06-16cced5d2175")
 	)
 	(symbol
-		(lib_id "Sensor_Audio:SPH0645LM4H")
+		(lib_id "Sensor_Audio:ICS-43434")
 		(at 152.4 101.6 0)
 		(unit 1)
 		(body_style 1)
@@ -960,7 +959,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0645LM4H-B"
+		(property "Value" "ICS-43434"
 			(at 149.86 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -971,7 +970,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Sensor_Audio:Knowles_SPH0645LM4H-6_3.5x2.65mm"
+		(property "Footprint" "Sensor_Audio:InvenSense_ICS-43434-6_3.5x2.65mm"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -982,7 +981,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/default-document-library/sph0645lm4h-1-datasheet.pdf"
+		(property "Datasheet" "https://invensense.tdk.com/wp-content/uploads/2016/02/DS-000069-ICS-43434-v1.2.pdf"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -993,7 +992,7 @@
 				)
 			)
 		)
-		(property "Description" "Knowles MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
+		(property "Description" "TDK InvenSense MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1004,7 +1003,7 @@
 				)
 			)
 		)
-		(property "MPN" "Knowles/Syntiant SPH0645LM4H-B"
+		(property "MPN" "TDK InvenSense ICS-43434"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1016,6 +1015,17 @@
 			)
 		)
 		(property "LCSC" "DigiKey"
+			(at 152.4 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1428-1066-1-ND"
 			(at 152.4 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1425,7 +1435,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 176.53 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -1437,6 +1447,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 176.53 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 176.53 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -1572,7 +1593,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 176.53 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1584,6 +1605,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 176.53 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 176.53 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1741,7 +1773,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 176.53 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -1753,6 +1785,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 176.53 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 176.53 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -1897,6 +1940,28 @@
 			)
 		)
 		(property "LCSC" "C25803"
+			(at 187.96 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P100KHCT-ND"
+			(at 187.96 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-3EKF1003V"
 			(at 187.96 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -2078,6 +2143,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 111.76 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 111.76 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 111.76 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -2334,6 +2421,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-1008-1-ND"
+			(at 127 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10C101JB8NNNC"
+			(at 127 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "6bdc98f2-06ac-50c7-9e95-26c82a369224")
 		)
@@ -2503,7 +2612,7 @@
 			)
 		)
 	)
-	(text "SELECT (pin 2) to GND = left channel.\nR9/R10 (33 Ω) at U1, R11 at MK1: optional damping; use 0 Ω if removed.\nR8 100k on I2S_MIC_DATA to GND.  C11 100 pF C0G is DNP (do not fit).\nUse the stock symbol/footprint (Sensor_Audio). Footprint has the sound hole;\nGND ring around it. Mic mute is software only (no mute switch)."
+	(text "LR (pin 2) to GND = left channel.\nR9/R10 (33 Ω) at U1, R11 at MK1: optional damping; use 0 Ω if removed.\nR8 100k on I2S_MIC_DATA to GND.  C11 100 pF C0G is DNP (do not fit).\nUse the stock symbol/footprint (Sensor_Audio). Footprint has the sound hole;\nGND ring around it. Mic mute is software only (no mute switch)."
 		(exclude_from_sim no)
 		(at 25.4 137.16 0)
 		(effects
@@ -3122,6 +3231,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b1359225-72ea-4233-889f-93da8731f506")
 		)
@@ -3292,7 +3423,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Sensor_Audio:SPH0645LM4H")
+		(lib_id "Sensor_Audio:ICS-43434")
 		(at 124.46 157.48 0)
 		(unit 1)
 		(body_style 1)
@@ -3312,7 +3443,7 @@
 				)
 			)
 		)
-		(property "Value" "SPH0645LM4H-B"
+		(property "Value" "ICS-43434"
 			(at 127 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3322,7 +3453,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Sensor_Audio:Knowles_SPH0645LM4H-6_3.5x2.65mm"
+		(property "Footprint" "Sensor_Audio:InvenSense_ICS-43434-6_3.5x2.65mm"
 			(at 124.46 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -3333,7 +3464,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://invensense.tdk.com/wp-content/uploads/2016/02/DS-000069-ICS-43434-v1.2.pdf"
 			(at 124.46 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -3344,7 +3475,7 @@
 				)
 			)
 		)
-		(property "Description" "Knowles MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
+		(property "Description" "TDK InvenSense MEMS Microphone, 24-bit I2S, 65 dBA SNR, LGA-6"
 			(at 124.46 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -3355,7 +3486,7 @@
 				)
 			)
 		)
-		(property "MPN" "Knowles/Syntiant SPH0645LM4H-B"
+		(property "MPN" "TDK InvenSense ICS-43434"
 			(at 124.46 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -3367,6 +3498,17 @@
 			)
 		)
 		(property "LCSC" "DigiKey"
+			(at 124.46 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1428-1066-1-ND"
 			(at 124.46 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -3772,7 +3914,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 165.1 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -3784,6 +3926,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 165.1 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 165.1 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -3844,7 +3997,7 @@
 			)
 		)
 	)
-	(text "v1 (2026-12-07). MK2 = optional second mic, DNP by default: fit MK2, C12 and R13 together.\nSELECT high = right channel on the same I2S bus; MK1 stays left. Firmware: stereo capture.\nLayout: MK2 at the bottom edge ~31.5 mm from MK1, own sound hole + gasket seat, R13 at MK2.\nTP9-TP12: mic probe row, continues the TP4-TP7 test-pad row (BCLK, WS, DATA + GND pad for the scope spring)."
+	(text "v1 (2026-12-07). MK2 = optional second mic, DNP by default: fit MK2, C12 and R13 together.\nLR high = right channel on the same I2S bus; MK1 stays left. Firmware: stereo capture.\nLayout: MK2 at the bottom edge ~31.5 mm from MK1, own sound hole + gasket seat, R13 at MK2.\nTP9-TP12: mic probe row, continues the TP4-TP7 test-pad row (BCLK, WS, DATA + GND pad for the scope spring)."
 		(exclude_from_sim no)
 		(at 25.4 182.88 0)
 		(effects
