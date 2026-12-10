@@ -8,7 +8,7 @@
   opening to the hole under the mic on the **bottom** of the PCB.
 - **Isolation:** keep the mic away from the speaker, with foam between them. There is no
   echo cancellation, so speaker sound in the mic can trigger the wake word.
-- **Sensor:** put a vent above the AHT20, away from warm parts.
+- **Sensor:** put a vent above the SHT40 (U6), away from warm parts.
 - **Cable exits (rev A board at dc89150, 2026-10-06).** Looking at the parts side with USB-C on the left:
   - **Left edge:** USB-C (J1) needs its own opening.
   - **Bottom edge:** the LED strip connector (J4, side-entry JST S3B-XH-A) faces

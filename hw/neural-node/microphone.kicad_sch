@@ -1025,6 +1025,17 @@
 				)
 			)
 		)
+		(property "DigiKey" "1428-1066-1-ND"
+			(at 152.4 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "2265d30a-4f11-549d-9b10-3b0fbc5609f3")
 		)
@@ -1424,7 +1435,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 176.53 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -1436,6 +1447,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 176.53 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 176.53 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -1571,7 +1593,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 176.53 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1583,6 +1605,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 176.53 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 176.53 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1740,7 +1773,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 176.53 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -1752,6 +1785,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 176.53 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 176.53 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -1896,6 +1940,28 @@
 			)
 		)
 		(property "LCSC" "C25803"
+			(at 187.96 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P100KHCT-ND"
+			(at 187.96 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Panasonic ERJ-3EKF1003V"
 			(at 187.96 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -2077,6 +2143,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 111.76 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 111.76 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 111.76 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -2323,6 +2411,28 @@
 			)
 		)
 		(property "LCSC" "C14858"
+			(at 127 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1008-1-ND"
+			(at 127 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10C101JB8NNNC"
 			(at 127 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -3121,6 +3231,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b1359225-72ea-4233-889f-93da8731f506")
 		)
@@ -3366,6 +3498,17 @@
 			)
 		)
 		(property "LCSC" "DigiKey"
+			(at 124.46 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1428-1066-1-ND"
 			(at 124.46 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -3771,7 +3914,7 @@
 				)
 			)
 		)
-		(property "MPN" "Uniroyal 0603WAF330JT5E"
+		(property "MPN" "Panasonic ERJ-3EKF33R0V"
 			(at 165.1 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -3783,6 +3926,17 @@
 			)
 		)
 		(property "LCSC" "C23140"
+			(at 165.1 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P33.0HCT-ND"
 			(at 165.1 152.4 0)
 			(hide yes)
 			(show_name no)

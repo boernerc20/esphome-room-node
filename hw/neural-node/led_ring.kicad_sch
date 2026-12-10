@@ -1213,6 +1213,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-470HRCT-ND"
+			(at 120.65 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-07470RL"
+			(at 120.65 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8affc9d2-0a9e-5370-8052-b187997a00ba")
 		)
@@ -1314,7 +1336,7 @@
 				)
 			)
 		)
-		(property "MPN" "JST S3B-XH-A(LF)(SN)"
+		(property "MPN" "JST S3B-XH-A-1(LF)(SN)"
 			(at 162.56 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1326,6 +1348,17 @@
 			)
 		)
 		(property "LCSC" "C157928"
+			(at 162.56 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "455-S3B-XH-A-1-ND"
 			(at 162.56 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -1629,7 +1662,7 @@
 				)
 			)
 		)
-		(property "MPN" "KNSCHA RVT220UF10V67RV0037"
+		(property "MPN" "Panasonic EEE-FT1A221AP"
 			(at 187.96 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -1640,7 +1673,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2833309"
+		(property "LCSC" ""
+			(at 187.96 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P15084CT-ND"
 			(at 187.96 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -1907,6 +1951,17 @@
 			)
 		)
 		(property "LCSC" "C12495"
+			(at 101.6 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1727-4055-1-ND"
 			(at 101.6 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -2317,6 +2372,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-10.0KHRCT-ND"
+			(at 78.74 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-0710KL"
+			(at 78.74 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "e155bb04-a0d7-437e-97f2-28076f7b10ec")
 		)
@@ -2505,6 +2582,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 134.62 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 134.62 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 134.62 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -2759,7 +2858,7 @@
 				)
 			)
 		)
-		(property "MPN" "KNSCHA RVT220UF10V67RV0037"
+		(property "MPN" "Panasonic EEE-FT1A221AP"
 			(at 203.2 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -2770,7 +2869,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2833309"
+		(property "LCSC" ""
+			(at 203.2 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "P15084CT-ND"
 			(at 203.2 102.87 0)
 			(hide yes)
 			(show_name no)

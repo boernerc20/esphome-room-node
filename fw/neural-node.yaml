@@ -472,8 +472,9 @@ sensor:
               if (x < 0.63f) return {"1.5 A"};
               return {"3.0 A"};
 
-  - platform: aht10
-    variant: AHT20
+  # v1 board: Sensirion SHT40 at 0x44 (decision 0005). The breadboard still has an AHT20
+  # breakout; for it use `platform: aht10` + `variant: AHT20` (git history) instead.
+  - platform: sht4x
     temperature:
       name: "${friendly_name} Temperature"
       id: room_temperature

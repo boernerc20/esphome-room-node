@@ -13,32 +13,62 @@
 		(comment 2 "Drawn by Iris (SQU-27). Chris reviews and tidies.")
 	)
 	(lib_symbols
-		(symbol "room-node-lib:AHT20"
-			(pin_names
-				(offset 1.016)
-			)
+	(symbol "Sensor_Humidity:SHT4x"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
 			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "U"
-				(at -7.62 8.89 0)
+				(at 0 8.89 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify right)
 				)
 			)
-			(property "Value" "AHT20"
-				(at -7.62 -8.89 0)
+			(property "Value" "SHT4x"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify right)
 				)
 			)
-			(property "Footprint" "room-node:AHT20"
-				(at 0 -10.16 0)
+			(property "Footprint" "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad"
+				(at 3.81 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://sensirion.com/media/documents/33FD6951/624C4357/Datasheet_SHT4x.pdf"
+				(at 3.81 -8.89 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "Digital Humidity and Temperature Sensor, ±1%RH, ±0.1°C, I2C, 1.08-3.6V, 16bit, DFN-4"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -46,8 +76,10 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/C2757850.pdf"
-				(at 0 -12.7 0)
+			(property "ki_keywords" "Sensirion environment environmental measurement digital SHT40 SHT41 SHT45"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -55,8 +87,10 @@
 					)
 				)
 			)
-			(property "Description" "Aosong AHT20 temperature/humidity sensor, I2C 0x38, DFN-6 3x3 mm P1.0 mm"
-				(at 0 -15.24 0)
+			(property "ki_fp_filters" "Sensirion?DFN*1.5x1.5mm*P0.8mm*SHT4x*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -64,37 +98,10 @@
 					)
 				)
 			)
-			(property "ki_keywords" "temperature humidity sensor i2c aosong"
-				(at 0 -17.78 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" "AHT20"
-				(at 0 -20.32 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC" "C2757850"
-				(at 0 -22.86 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "AHT20_0_1"
+			(symbol "SHT4x_1_1"
 				(rectangle
-					(start -7.62 7.62)
-					(end 7.62 -7.62)
+					(start -5.08 5.08)
+					(end 5.08 -5.08)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -103,12 +110,10 @@
 						(type background)
 					)
 				)
-			)
-			(symbol "AHT20_1_1"
-				(pin no_connect line
-					(at 10.16 2.54 180)
+				(pin bidirectional line
+					(at -7.62 -2.54 0)
 					(length 2.54)
-					(name "NC"
+					(name "SDA"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -123,10 +128,10 @@
 						)
 					)
 				)
-				(pin power_in line
-					(at 0 10.16 270)
+				(pin input line
+					(at -7.62 2.54 0)
 					(length 2.54)
-					(name "VDD"
+					(name "SCL"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -141,10 +146,10 @@
 						)
 					)
 				)
-				(pin input line
-					(at -10.16 -2.54 0)
+				(pin power_in line
+					(at 2.54 7.62 270)
 					(length 2.54)
-					(name "SCL"
+					(name "VDD"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -159,10 +164,10 @@
 						)
 					)
 				)
-				(pin bidirectional line
-					(at -10.16 0 0)
+				(pin power_in line
+					(at 2.54 -7.62 90)
 					(length 2.54)
-					(name "SDA"
+					(name "VSS"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -170,42 +175,6 @@
 						)
 					)
 					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -10.16 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin no_connect line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name "NC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -776,7 +745,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Temperature / humidity (AHT20, I2C 0x38)"
+	(text "Temperature / humidity (SHT40, I2C 0x44)"
 		(exclude_from_sim no)
 		(at 25.4 25.4 0)
 		(effects
@@ -789,8 +758,8 @@
 		(uuid "598fbe82-d486-5920-81a1-6adc7f38d6e2")
 	)
 	(symbol
-		(lib_id "room-node-lib:AHT20")
-		(at 177.8 101.6 0)
+		(lib_id "Sensor_Humidity:SHT4x")
+		(at 175.26 104.14 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -810,7 +779,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AHT20"
+		(property "Value" "SHT40-AD1B-R2"
 			(at 180.34 115.57 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -821,7 +790,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "room-node:AHT20"
+		(property "Footprint" "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad"
 			(at 177.8 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -832,7 +801,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C2757850.pdf"
+		(property "Datasheet" "https://sensirion.com/media/documents/33FD6951/661CD142/HT_DS_Datasheet_SHT4x.pdf"
 			(at 177.8 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -843,7 +812,7 @@
 				)
 			)
 		)
-		(property "Description" "Aosong AHT20 temperature/humidity sensor, I2C 0x38, DFN-6 3x3 mm P1.0 mm"
+		(property "Description" "Digital Humidity and Temperature Sensor, ±1.8%RH, ±0.2°C, I2C 0x44, DFN-4 1.5x1.5"
 			(at 177.8 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -854,7 +823,7 @@
 				)
 			)
 		)
-		(property "MPN" "Aosong AHT20"
+		(property "MPN" "Sensirion SHT40-AD1B-R2"
 			(at 177.8 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -865,7 +834,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2757850"
+		(property "LCSC" ""
+			(at 177.8 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1649-SHT40-AD1B-R2CT-ND"
 			(at 177.8 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -888,12 +868,6 @@
 		(pin "4"
 			(uuid "51d1ae21-4b96-56a4-9517-d61255890346")
 		)
-		(pin "5"
-			(uuid "841fef48-a151-5e14-a36d-c7037cf2ddf5")
-		)
-		(pin "6"
-			(uuid "cf8069e4-ccb1-5f5a-840f-4eb62d6558b9")
-		)
 		(instances
 			(project "neural-node"
 				(path "/6d179eb5-7270-43ed-87f9-4c8c8f594a50/e41ece1e-b858-45ea-8b22-0008b8091a8c"
@@ -914,7 +888,7 @@
 		)
 		(uuid "49ffbd58-3982-5b69-b668-98b5ae8dd07a")
 	)
-	(global_label "I2C_SDA"
+	(global_label "I2C_SCL"
 		(shape bidirectional)
 		(at 162.56 101.6 180)
 		(fields_autoplaced yes)
@@ -940,8 +914,8 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 104.14)
-			(xy 162.56 104.14)
+			(xy 167.64 106.68)
+			(xy 162.56 106.68)
 		)
 		(stroke
 			(width 0)
@@ -949,9 +923,9 @@
 		)
 		(uuid "ca85148f-5813-57cf-ac22-de35fa1881e2")
 	)
-	(global_label "I2C_SCL"
+	(global_label "I2C_SDA"
 		(shape bidirectional)
-		(at 162.56 104.14 180)
+		(at 162.56 106.68 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -961,7 +935,7 @@
 		)
 		(uuid "f1b4e7d3-6545-5783-83f6-4e07ef3cdc4a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 162.56 104.14 0)
+			(at 162.56 106.68 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -975,7 +949,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 91.44)
+			(xy 177.8 96.52)
 			(xy 177.8 88.9)
 		)
 		(stroke
@@ -1216,6 +1190,28 @@
 			)
 		)
 		(property "LCSC" "C14663"
+			(at 208.28 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "DigiKey" "1276-1000-1-ND"
+			(at 208.28 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL10B104KB8NNNC"
 			(at 208.28 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -1496,6 +1492,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-4.70KHRCT-ND"
+			(at 81.28 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-074K7L"
+			(at 81.28 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "720cd937-5c51-5624-a8db-4d302a7da3c7")
 		)
@@ -1711,6 +1729,28 @@
 				)
 			)
 		)
+		(property "DigiKey" "311-4.70KHRCT-ND"
+			(at 116.84 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Yageo RC0603FR-074K7L"
+			(at 116.84 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "51967f3c-8db6-5e57-90bd-581c325791cc")
 		)
@@ -1849,7 +1889,7 @@
 			)
 		)
 	)
-	(text "Pin 1 and 6 are NC on the AHT20 (no-connect pin type).\nProject-library part re-made from LCSC C2757850 (6 pads, 1.0 mm pitch);\npinout per Aosong AHT20 datasheet v1.1 section 3.\nPlace U6 on a board edge, far from U1, U2, U3 and J4, with slots on three sides\n(board heat reads as room temperature)."
+	(text "SHT40-AD1B-R2 (was AHT20: DigiKey has no bare AHT20, decision 0005).\nStock Sensirion symbol/footprint, 4 pads, 0.8 mm pitch; the centre pad is\nnot soldered (NoCentralPad footprint).\nPlace U6 on a board edge, far from U1, U2, U3 and J4, with slots on three sides\n(board heat reads as room temperature)."
 		(exclude_from_sim no)
 		(at 25.4 137.16 0)
 		(effects
