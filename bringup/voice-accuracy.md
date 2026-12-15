@@ -21,6 +21,12 @@ Find which stage fails before tuning anything. The largest failure bucket picks 
 | Total run, local / LLM | p50 3.7 s / 5.9 s |
 | Top failure | "Turn on the Table Lamp" 9/11 failed: agent, not STT. The alias list had dropped the entity's own name. Fixed 2026-12-14 |
 
+Already failing before the test (from `runs.jsonl`):
+- **C9** "Make the lamp white" (12-04, 12-15): local intent set the colour on `Bedroom` + `Ring Light` +
+  the node status LED, not `Lamp`. Expect `intent` on C9; C8 "blue" hit `Lamp` correctly on 11-18.
+- 12-14 "Turn on the Table Lamp" fell through to the LLM and failed with `upstream (OpenRouter) error 502`:
+  the "Ollama" agent goes out to OpenRouter. That is the "does nothing" case → SQU-15.
+
 Agent-side, not part of this test: about 40 PC/NAS temperature sensors (`sensor.192_168_1_*`) are
 exposed to Assist. They bloat the LLM's entity list. Review in SQU-15.
 
@@ -29,7 +35,8 @@ exposed to Assist. They bloat the LLM's entity list. Review in SQU-15.
 1. Say "Hey Jarvis", wait for the ring, then read the phrase. One phrase per wake.
 2. Four conditions: **A** 1 m quiet, **B** 3 m quiet, **C** 1 m with TV at normal volume, **D** 3 m with TV.
    That is 30 × 4 = 120 runs. Do condition A first: if a phrase fails there, it fails for a reason other than the audio.
-3. Note the start time of each condition block. Claude matches runs to phrases by order and time in `runs.jsonl`.
+3. Note the start time (local, HH:MM) of each condition block and the end time of the last one. Leave a minute
+   between blocks. `tools/voice_score.py` matches runs to phrases by order and transcript.
 4. Commands really execute. Every one here can be reversed, and the set leaves the house as it found it (on → off pairs).
 5. If nothing happens after the wake word, say the phrase once more, then mark it **wake** and move on.
 
@@ -84,12 +91,22 @@ Expected transcript = the phrase text, case and punctuation ignored.
 
 ## Results
 
-Fill in one row for each run. Stage = the first stage that went wrong: `ok`, `wake`, `eos` (cut off / never ended),
+Scoring:
+
+```sh
+ssh jarvis-node cat /mnt/ai/apps/neural-runlog/runs.jsonl > /tmp/runs.jsonl
+python3 tools/voice_score.py /tmp/runs.jsonl A=2026-12-16T19:00 B=19:25 C=19:50 D=20:15 --end 20:40
+```
+
+It prints both tables below. A stage ending in `?` (questions, LLM actions with no reported targets) gets a
+human check against the reply and the house. Stray runs that match no phrase count as false wakes.
+
+One row for each phrase. Stage = the first stage that went wrong: `ok`, `wake`, `eos` (cut off / never ended),
 `stt`, `intent` (right transcript, wrong or no action), `agent` (error / timeout / silent), `tts`.
 
-| Cond | # | Heard | Reply / action | Stage | Total ms |
-|---|---|---|---|---|---|
-| | | | | | |
+| Cond | # | Heard | Reply / action | Stage | Total ms | Note |
+|---|---|---|---|---|---|---|
+| | | | | | | |
 
 ## Failure breakdown
 
@@ -102,3 +119,4 @@ Fill in one row for each run. Stage = the first stage that went wrong: `ok`, `wa
 | agent | | | | | |
 | tts | | | | | |
 | **ok** | | | | | |
+| stray runs (false wake) | | | | | |
