@@ -5,9 +5,11 @@ the 30 phrases in order (missed wakes, retries and false wakes are allowed), the
 stage that went wrong. Prints the Results rows and the Failure breakdown as markdown.
 
   ssh jarvis-node cat /mnt/ai/apps/neural-runlog/runs.jsonl > runs.jsonl
-  python3 tools/voice_score.py runs.jsonl A=2026-12-16T19:00 B=19:25 C=19:50 D=20:15 [--end 20:40]
+  python3 tools/voice_score.py runs.jsonl --since 2026-12-16T18:00
 
-Times are local unless they carry an offset; a bare HH:MM takes the date of the previous block.
+Blocks are found from the runs: each one starts over at C1, and they are taken as A, B, C, D in order.
+To set them by hand instead: A=2026-12-16T19:00 B=19:25 C=19:50 D=20:15 [--end 20:40]. Times are local
+unless they carry an offset; a bare HH:MM takes the date of the previous block.
 A stage ending in "?" needs a human look (questions, LLM actions that report no targets).
 """
 import argparse, difflib, json, re, sys
@@ -125,10 +127,26 @@ def stage(pid, text, r):
     return "ok", ""
 
 
+def find_blocks(plist, runs, min_gap=20):
+    """Split a session where C1 comes round again, at least min_gap runs after the last block start."""
+    starts = []
+    for i, r in enumerate(runs):
+        if sim(r.get("heard"), plist[0][1]) >= 0.85 and (not starts or i - starts[-1] >= min_gap):
+            starts.append(i)
+    if not starts:
+        sys.exit("no run matches C1; pass the block times by hand")
+    if starts[0]:
+        print(f"skipped {starts[0]} runs before the first C1", file=sys.stderr)
+    if len(starts) > len(COND):
+        sys.exit(f"found {len(starts)} block starts; narrow --since or pass the block times by hand")
+    return [(c, runs[a:b]) for c, a, b in zip(COND, starts, starts[1:] + [len(runs)])]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs")
-    ap.add_argument("blocks", nargs="+", help="COND=start, e.g. A=2026-12-16T19:00 B=19:25")
+    ap.add_argument("blocks", nargs="*", help="COND=start, e.g. A=2026-12-16T19:00 B=19:25 (default: find them)")
+    ap.add_argument("--since", help="ignore runs before this local time (default: 6 h ago)")
     ap.add_argument("--end", help="end of the last block (default start + 1 h)")
     ap.add_argument("--pipeline", default="Jarvis")
     a = ap.parse_args()
@@ -137,8 +155,13 @@ def main():
     runs = [json.loads(l) for l in open(a.runs) if l.strip()]
     runs = sorted((r for r in runs if r.get("pipeline") == a.pipeline), key=lambda r: r["ts"])
     rows, counts, stray_n = [], {c: dict.fromkeys(STAGES, 0) for c in COND}, dict.fromkeys(COND, 0)
-    for cond, t0, t1 in parse_blocks(a.blocks, a.end):
-        block = [r for r in runs if t0 <= datetime.fromisoformat(r["ts"]) < t1]
+    if a.blocks:
+        blocks = [(c, [r for r in runs if t0 <= datetime.fromisoformat(r["ts"]) < t1])
+                  for c, t0, t1 in parse_blocks(a.blocks, a.end)]
+    else:
+        since = datetime.fromisoformat(a.since).astimezone() if a.since else datetime.now().astimezone() - timedelta(hours=6)
+        blocks = find_blocks(plist, [r for r in runs if datetime.fromisoformat(r["ts"]) >= since])
+    for cond, block in blocks:
         slots, strays = align(plist, block)
         for pid, text in plist:
             got = slots[pid]

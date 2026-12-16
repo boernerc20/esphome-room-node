@@ -35,8 +35,9 @@ exposed to Assist. They bloat the LLM's entity list. Review in SQU-15.
 1. Say "Hey Jarvis", wait for the ring, then read the phrase. One phrase per wake.
 2. Four conditions: **A** 1 m quiet, **B** 3 m quiet, **C** 1 m with TV at normal volume, **D** 3 m with TV.
    That is 30 × 4 = 120 runs. Do condition A first: if a phrase fails there, it fails for a reason other than the audio.
-3. Note the start time (local, HH:MM) of each condition block and the end time of the last one. Leave a minute
-   between blocks. `tools/voice_score.py` matches runs to phrases by order and transcript.
+3. Read the blocks in the order A, B, C, D, each one from C1 to H10. No notes needed: `tools/voice_score.py`
+   finds where each block starts (C1 comes round again) and matches runs to phrases by order and transcript.
+   Don't use the node for anything else during the session.
 4. Commands really execute. Every one here can be reversed, and the set leaves the house as it found it (on → off pairs).
 5. If nothing happens after the wake word, say the phrase once more, then mark it **wake** and move on.
 
@@ -95,7 +96,7 @@ Scoring:
 
 ```sh
 ssh jarvis-node cat /mnt/ai/apps/neural-runlog/runs.jsonl > /tmp/runs.jsonl
-python3 tools/voice_score.py /tmp/runs.jsonl A=2026-12-16T19:00 B=19:25 C=19:50 D=20:15 --end 20:40
+python3 tools/voice_score.py /tmp/runs.jsonl --since 2026-12-16T18:00   # any time before the session
 ```
 
 It prints both tables below. A stage ending in `?` (questions, LLM actions with no reported targets) gets a
