@@ -54,10 +54,10 @@ Logs: `journalctl --user -u neural-bridge -f`.
   (disabled, code still in `~/projects/jarvis-standalone`); the "Home Commands" pipeline
   (speech-to-phrase STT, Piper `en_US-lessac-high`, wake word 2 "Okay Nabu"); the speech-to-phrase
   Wyoming entry and app. Node: wake word 2 = `no_wake_word`, assistant 2 = Jarvis.
-- `light.lamp` has the alias "Living room lamp". From a satellite, HA's local intents read "the
-  lamp" as "the lights in this area", so "make the lamp green" in the bedroom recolours the
-  bedroom lights. Say "living room lamp", or "set the lamp to green". The node's status LED is no
-  longer exposed to Assist.
+- Light names (2026-12-18): `light.living_room_lamp` "Living Room Lamp" (alias "Lamp"),
+  `light.bedroom_node_ring_light` "Ring Light", `light.bedroom_node_status_led` "Status LED" (not
+  exposed to Assist). From a satellite, HA's local intents read "make the lamp …" as "the lights in
+  this area", so say "living room lamp".
 - Still in HA YAML (needs the File editor): the `HermesAsk` intent_script and its custom sentences,
   plus `rest_command.hermes_voice_escalate`. "Ask hermes …" matches it and fails.
   `rest_command.hermes_notify` stays: the watchdog automations use it.
