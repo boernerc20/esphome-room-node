@@ -41,6 +41,10 @@ TOOLS = os.environ.get("TOOLS", "WebSearch,WebFetch")
 MCP_FILE = Path(os.environ.get("MCP_FILE", HOME / "neural-core/ha-mcp.json"))
 ACK_DEADLINE_S = float(os.environ.get("ACK_DEADLINE_S", "4"))
 ACK_TEXT = os.environ.get("ACK_TEXT", "On it.")
+EMPTY_TEXT = "Sorry, I didn't get an answer."
+# Wait before each announce attempt: first try now, then after the satellite
+# has had time to finish what it was saying.
+ANNOUNCE_RETRY_S = (0, 3, 8)
 CLAUDE_TIMEOUT_S = float(os.environ.get("CLAUDE_TIMEOUT_S", "90"))
 SESSION_IDLE_H = float(os.environ.get("SESSION_IDLE_H", "12"))
 HASS_URL = os.environ.get("HASS_URL", "").rstrip("/")
@@ -158,15 +162,27 @@ class Weather:
 WEATHER = Weather()
 
 
+ANNOUNCE_LOCK = threading.Lock()
+
+
 def announce(text):
-    """Blocks until the satellite has finished speaking."""
+    """Blocks until the satellite has finished speaking. Returns False if it never spoke.
+
+    HA refuses an announce while the satellite is busy (another announce, or a
+    pipeline run) with an empty HTTP 500, so announces go one at a time and a
+    refused one is retried."""
     if not (HASS_URL and SATELLITE and text):
-        return
-    try:
-        ha_request("POST", "/api/services/assist_satellite/announce",
-                   {"entity_id": SATELLITE, "message": text, "preannounce": False}, timeout=60)
-    except Exception as e:
-        log(f"announce failed: {e}")
+        return False
+    with ANNOUNCE_LOCK:
+        for delay in ANNOUNCE_RETRY_S:
+            time.sleep(delay)
+            try:
+                ha_request("POST", "/api/services/assist_satellite/announce",
+                           {"entity_id": SATELLITE, "message": text, "preannounce": False}, timeout=60)
+                return True
+            except Exception as e:
+                log(f"announce failed: {e}")
+    return False
 
 
 def speakable(text):
@@ -265,6 +281,7 @@ class Job:
         self.res = {}
         self.answer_s = None
         self.announce_s = None
+        self.announced = None
 
     def run(self):
         res = SESSION.ask(WEATHER.attach(self.text), SYSTEM["prompt"])
@@ -272,7 +289,8 @@ class Job:
             answer = "Sorry, that took too long." if res.get("result") == "timeout" \
                 else "Sorry, I couldn't get an answer."
         else:
-            answer = speakable(res.get("result") or "")
+            # An empty reply would end the pipeline in silence.
+            answer = speakable(res.get("result") or "") or EMPTY_TEXT
         with self.lock:
             self.answer, self.res = answer, res
             self.answer_s = time.monotonic() - self.t0
@@ -280,7 +298,7 @@ class Job:
             deferred = self.deferred
         if deferred:
             t = time.monotonic()
-            announce(answer)
+            self.announced = announce(answer)
             self.announce_s = time.monotonic() - t
         self.record(deferred)
 
@@ -292,6 +310,7 @@ class Job:
             "ack_s": round(ACK_DEADLINE_S, 2) if deferred else None,
             "answer_s": round(self.answer_s, 2),
             "announce_s": self.announce_s and round(self.announce_s, 2),
+            "announced": self.announced,
             "claude_wall_s": round(r.get("_wall_s", 0), 2),
             "first_text_s": r.get("_first_text_s") and round(r["_first_text_s"], 2),
             "api_ms": r.get("duration_api_ms"), "turns": r.get("num_turns"),
