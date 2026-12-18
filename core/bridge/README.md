@@ -49,8 +49,18 @@ Logs: `journalctl --user -u neural-bridge -f`.
 - Ollama entry `http://192.168.1.30:8651`, conversation subentry **Neural Core**
   (model `neural-core`, no AI tools, max history 2) → `conversation.neural_core`.
 - Jarvis pipeline: `conversation_engine: conversation.neural_core`, `prefer_local_intents: true`.
-- **Rollback:** set the Jarvis pipeline's agent back to `conversation.jarvis_standalone`
-  (OpenRouter proxy on :8650, still running). Remove that proxy once this has run for a week.
+- It is the only pipeline. Cleaned up 2026-12-18: the OpenRouter agent (Ollama entry on :8650,
+  `conversation.jarvis_standalone`) and its `jarvis-fallback-agent` service on jarvis-node
+  (disabled, code still in `~/projects/jarvis-standalone`); the "Home Commands" pipeline
+  (speech-to-phrase STT, Piper `en_US-lessac-high`, wake word 2 "Okay Nabu"); the speech-to-phrase
+  Wyoming entry and app. Node: wake word 2 = `no_wake_word`, assistant 2 = Jarvis.
+- `light.lamp` has the alias "Living room lamp". From a satellite, HA's local intents read "the
+  lamp" as "the lights in this area", so "make the lamp green" in the bedroom recolours the
+  bedroom lights. Say "living room lamp", or "set the lamp to green". The node's status LED is no
+  longer exposed to Assist.
+- Still in HA YAML (needs the File editor): the `HermesAsk` intent_script and its custom sentences,
+  plus `rest_command.hermes_voice_escalate`. "Ask hermes …" matches it and fails.
+  `rest_command.hermes_notify` stays: the watchdog automations use it.
 
 ## Model choice (2026-12-18, 3 prompts × 2 runs, same flags)
 
