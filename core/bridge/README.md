@@ -28,9 +28,15 @@ HA thinks the bridge is an Ollama server, so it needs no custom integration. The
 ## Permissions
 
 `--tools WebSearch,WebFetch --permission-mode dontAsk --setting-sources "" --strict-mcp-config`,
-cwd `~/neural-core/work`. No Bash, file edits or MCP servers, and none of jarvis-node's user
-settings or hooks get loaded. HA tools are off on the subentry (`llm_hass_api: []`): device
-control stays with local intents until the voice confirm-flow ticket exists.
+cwd `~/neural-core/work`. No Bash, file edits or user settings/hooks from jarvis-node.
+
+Device control (added 2026-12-18): Claude also gets HA's own MCP server (`mcp_server`
+integration, Assist API) as `mcp__ha`, loaded from `~/neural-core/ha-mcp.json` (600, written by the
+bridge at startup from `HASS_URL`/`HASS_TOKEN`). That's the same intents and voice-exposed entities
+local intents already reach, so Claude handles what HA's sentence matching misses
+("make the living room lamp hot pink": HA only knows basic color names). The Pi-hole and
+Workstation switches are exposed, so Claude can reach them too; unexpose them if that's unwanted.
+Cost: about 0.5 s more per request for the MCP connection. Colour changes take ~2.5 s.
 
 ## Files on jarvis-node
 

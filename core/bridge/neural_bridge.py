@@ -36,6 +36,9 @@ RUNLOG = Path(os.environ.get("RUNLOG", HOME / "neural-core/runs.jsonl"))
 PORT = int(os.environ.get("PORT", "8651"))
 MODEL = os.environ.get("MODEL", "claude-opus-5-5")
 TOOLS = os.environ.get("TOOLS", "WebSearch,WebFetch")
+# HA's own MCP server (mcp_server integration, "Assist" API): the same intents and
+# voice-exposed entities as local intents, so Claude can't reach more than voice already can.
+MCP_FILE = Path(os.environ.get("MCP_FILE", HOME / "neural-core/ha-mcp.json"))
 ACK_DEADLINE_S = float(os.environ.get("ACK_DEADLINE_S", "4"))
 ACK_TEXT = os.environ.get("ACK_TEXT", "On it.")
 CLAUDE_TIMEOUT_S = float(os.environ.get("CLAUDE_TIMEOUT_S", "90"))
@@ -56,7 +59,10 @@ Your reply is read aloud by text-to-speech:
 - No markdown, lists, links, URLs, source citations or emoji.
 - Write numbers and units the way they are spoken.
 - If a full answer needs more, give the short version.
-Home Assistant has already handled device commands it understood; if asked to control a device, say you can't do that from here yet.
+Home Assistant already tried the request with its simple local commands and didn't match it.
+For device requests, use the Home Assistant tools (mcp__ha__*). Light colors are CSS color names
+without spaces (hotpink, skyblue, warmwhite is not one: use a color temperature instead).
+After acting, confirm in a few words ("Done, the living room lamp is hot pink.").
 {location}"""
 
 
@@ -210,6 +216,7 @@ class Session:
         cmd = [CLAUDE_BIN, "-p", text, "--model", MODEL,
                "--tools", TOOLS, "--allowedTools", TOOLS, "--permission-mode", "dontAsk",
                "--setting-sources", "", "--strict-mcp-config",
+               *(["--mcp-config", str(MCP_FILE), "--allowedTools", "mcp__ha"] if MCP_FILE.exists() else []),
                "--append-system-prompt", system_prompt,
                "--output-format", "stream-json", "--verbose"]
         if sid:
@@ -378,6 +385,12 @@ if __name__ == "__main__":
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
         raise SystemExit("CLAUDE_CODE_OAUTH_TOKEN not set (EnvironmentFile claude.env)")
     WORK_DIR.mkdir(parents=True, exist_ok=True)
+    if HASS_URL and HASS_TOKEN:
+        # Written 600 so the token never shows on a command line.
+        MCP_FILE.touch(mode=0o600, exist_ok=True)
+        MCP_FILE.write_text(json.dumps({"mcpServers": {"ha": {
+            "type": "http", "url": f"{HASS_URL}/api/mcp",
+            "headers": {"Authorization": f"Bearer {HASS_TOKEN}"}}}}))
     SYSTEM["prompt"] = SYSTEM_PROMPT.format(location=location_context())
     log(f"neural bridge on :{PORT}, model {MODEL}, tools {TOOLS}, satellite {SATELLITE}")
     Server(("0.0.0.0", PORT), Handler).serve_forever()
