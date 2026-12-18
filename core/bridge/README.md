@@ -64,9 +64,11 @@ Logs: `journalctl --user -u neural-bridge -f`.
   `light.bedroom_node_ring_light` "Ring Light", `light.bedroom_node_status_led` "Status LED" (not
   exposed to Assist). From a satellite, HA's local intents read "make the lamp …" as "the lights in
   this area", so say "living room lamp".
-- Still in HA YAML (needs the File editor): the `HermesAsk` intent_script and its custom sentences,
-  plus `rest_command.hermes_voice_escalate`. "Ask hermes …" matches it and fails.
-  `rest_command.hermes_notify` stays: the watchdog automations use it.
+- Hermes voice leftovers removed 2026-12-18: `intent_script: HermesAsk` and
+  `rest_command.hermes_voice_escalate` (via ha-mcp's YAML tool, config check OK) and the HermesAsk
+  file in `custom_sentences/en/` (Chris, File editor). "Ask hermes …" now falls through to Claude.
+  `rest_command.hermes_notify` stays for the watchdog automations, but it posts to the disabled
+  Hermes service on :8646, so those alerts are probably going nowhere (follow-up, not SQU-16).
 
 ## Model choice (2026-12-18, 3 prompts × 2 runs, same flags)
 
