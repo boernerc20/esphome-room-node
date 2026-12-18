@@ -16,6 +16,7 @@ MAX98357A speaker amp, AHT20, 2.9" e-paper, WS2812B ring. The node captures and 
 | `hw/<board>/` | KiCad project. `hw/lib/` = project symbols, footprints, 3D models. |
 | `fw/` | ESPHome config, `secrets.yaml` (ignored), wake-word models. |
 | `core/bridge/` | Neural Core prototype on jarvis-node: HA conversation agent → headless Claude Code (SQU-16). Homelab only. |
+| `core/ha/` | HA files that live outside the API's reach (`custom_sentences/`). Copied in by hand with the File editor. |
 | `bringup/` | Per-rev bring-up plan, results, scope captures. |
 | `releases/<rev>/` | What went to the fab: gerbers zip, BOM, CPL, STEP, PDF, reports. Frozen. |
 | `tools/` | `kicad_export.sh` (ERC/DRC/fab), `interface_to_kicad.py` (board vs mech), `sch_nets.py` (net dump, diff before/after edits), `sch_edit.py` (scripted schematic edits), `pcb_silk.py`, `neural_runlog.py`. One-shot change scripts: `v1_schematic.py`. |

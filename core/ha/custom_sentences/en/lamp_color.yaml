@@ -1,0 +1,17 @@
+# SQU-15 C9: "make the lamp white" from the bedroom satellite.
+# HA's built-in `<light>` expansion includes "lamp", so "[set] [the] <light> [to] {color}"
+# reads "the lamp" as "the lights in this area" and colours the Bedroom Ring Light.
+# Custom sentences are tried before built-in ones; this pins "the lamp" + colour to the
+# Living Room Lamp (the only colour lamp). Colours outside HA's {color} list don't match
+# and still fall through to Claude ("hot pink").
+#
+# Install: File editor → /config/custom_sentences/en/lamp_color.yaml, then
+# Developer tools → Actions → conversation.reload.
+language: en
+intents:
+  HassLightSet:
+    data:
+      - sentences:
+          - "[(set|make|turn|change)] [the] [colo[u]r of] [the] lamp [to] {color}"
+        slots:
+          name: Living Room Lamp
