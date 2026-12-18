@@ -1,0 +1,62 @@
+# Neural Core bridge (SQU-16)
+
+Homelab prototype: anything HA's local intents don't match goes to headless Claude Code
+(subscription OAuth) on jarvis-node. **Not for a sold node**, because it can't ship a claude.ai login.
+
+```
+node ─ wake/STT ─► HA Jarvis pipeline (prefer_local_intents)
+                     ├─ local intent matched ─► done
+                     └─ else ─► conversation.neural_core (HA Ollama integration)
+                                  └─► http://192.168.1.30:8651/api/chat  (this bridge)
+                                        └─► claude -p --resume <session> (Opus, WebSearch/WebFetch only)
+```
+
+HA thinks the bridge is an Ollama server, so it needs no custom integration. The bridge:
+
+- drops empty transcripts and Whisper silence hallucinations ("you", "thank you", …) so false
+  wakes don't reach Claude;
+- answers directly if Claude finishes within `ACK_DEADLINE_S` (4 s). Otherwise it says "On it."
+  and speaks the answer later with `assist_satellite.announce`;
+- keeps one Claude session for the household (`~/neural-core/session.json`), starting a new one
+  after 12 h idle;
+- strips markdown, links and "Sources:" blocks before TTS;
+- writes one line per request to `~/neural-core/runs.jsonl` (answer time, announce time, turns,
+  tokens, cost).
+
+## Permissions
+
+`--tools WebSearch,WebFetch --permission-mode dontAsk --setting-sources "" --strict-mcp-config`,
+cwd `~/neural-core/work`. No Bash, file edits or MCP servers, and none of jarvis-node's user
+settings or hooks get loaded. HA tools are off on the subentry (`llm_hass_api: []`): device
+control stays with local intents until the voice confirm-flow ticket exists.
+
+## Files on jarvis-node
+
+| Path | What |
+|---|---|
+| `~/neural-core/neural_bridge.py` | copy of `neural_bridge.py` |
+| `~/.config/systemd/user/neural-bridge.service` | copy of `neural-bridge.service` (user unit, linger on) |
+| `~/.config/neural-core/claude.env` | `CLAUDE_CODE_OAUTH_TOKEN` (600, from `claude setup-token`) |
+| `~/.config/neural-core/bridge.env` | `HASS_URL`, `HASS_TOKEN`, `SATELLITE`, `MODEL` (600), see `bridge.env.example` |
+
+Deploy: `scp neural_bridge.py jarvis-node:neural-core/ && ssh jarvis-node systemctl --user restart neural-bridge`.
+Logs: `journalctl --user -u neural-bridge -f`.
+
+## HA side
+
+- Ollama entry `http://192.168.1.30:8651`, conversation subentry **Neural Core**
+  (model `neural-core`, no AI tools, max history 2) → `conversation.neural_core`.
+- Jarvis pipeline: `conversation_engine: conversation.neural_core`, `prefer_local_intents: true`.
+- **Rollback:** set the Jarvis pipeline's agent back to `conversation.jarvis_standalone`
+  (OpenRouter proxy on :8650, still running). Remove that proxy once this has run for a week.
+
+## Model choice (2026-12-18, 3 prompts × 2 runs, same flags)
+
+| Model | Simple Q (s) | Weather via NWS (s, 3 turns) |
+|---|---|---|
+| Haiku 4.5 | 1.6–2.0 | 7.4–8.6 |
+| Sonnet 5 | 1.1–1.6 | 7.9–10.1 |
+| **Opus 5.5** | **0.7–1.0** | **6.4–6.6** |
+
+Opus was fastest and its quota use was about the same, so `MODEL=claude-opus-5-5`. Plan for
+simple answers back in ~1–2 s; anything needing the web is acked first and announced 6–10 s later.

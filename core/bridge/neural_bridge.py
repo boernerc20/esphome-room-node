@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Neural Core bridge (SQU-16): HA conversation agent -> headless Claude Code.
+
+HA's built-in Ollama integration talks to this service as if it were an
+Ollama server, so HA needs no custom integration. The Jarvis pipeline runs
+with prefer_local_intents, so only sentences HA's local intents don't match
+reach here.
+
+Per request:
+  1. Drop empty transcripts and known Whisper silence hallucinations (false wakes).
+  2. Run `claude -p --resume <session>` with web tools only, in a sandbox dir.
+  3. If the answer arrives within ACK_DEADLINE_S, return it to HA directly.
+     Otherwise return ACK_TEXT ("On it.") so the pipeline finishes, and speak
+     the answer later via assist_satellite.announce.
+  4. Append one JSON line per request to RUNLOG (latency, turns, tokens, cost).
+
+One long-lived Claude session for the household, kept in STATE_FILE and
+rotated after SESSION_IDLE_H hours of no use. Stdlib only.
+"""
+import http.server
+import json
+import os
+import re
+import subprocess
+import threading
+import time
+import urllib.request
+import uuid
+from pathlib import Path
+
+HOME = Path.home()
+CLAUDE_BIN = os.environ.get("CLAUDE_BIN", str(HOME / ".local/bin/claude"))
+WORK_DIR = Path(os.environ.get("WORK_DIR", HOME / "neural-core/work"))
+STATE_FILE = Path(os.environ.get("STATE_FILE", HOME / "neural-core/session.json"))
+RUNLOG = Path(os.environ.get("RUNLOG", HOME / "neural-core/runs.jsonl"))
+PORT = int(os.environ.get("PORT", "8651"))
+MODEL = os.environ.get("MODEL", "claude-opus-5-5")
+TOOLS = os.environ.get("TOOLS", "WebSearch,WebFetch")
+ACK_DEADLINE_S = float(os.environ.get("ACK_DEADLINE_S", "4"))
+ACK_TEXT = os.environ.get("ACK_TEXT", "On it.")
+CLAUDE_TIMEOUT_S = float(os.environ.get("CLAUDE_TIMEOUT_S", "90"))
+SESSION_IDLE_H = float(os.environ.get("SESSION_IDLE_H", "12"))
+HASS_URL = os.environ.get("HASS_URL", "").rstrip("/")
+HASS_TOKEN = os.environ.get("HASS_TOKEN", "")
+SATELLITE = os.environ.get("SATELLITE", "assist_satellite.bedroom_node_assist_satellite")
+FAKE_MODEL = "neural-core"
+
+# What faster-whisper produces on silence or noise. A false wake that reaches
+# here must not turn into a Claude call.
+HALLUCINATIONS = {"", "you", "thank you", "thanks for watching", "bye", "so", "uh", "um", "hmm"}
+
+SYSTEM_PROMPT = """You are Jarvis, the voice assistant for a household, reached through a speaker.
+Your reply is read aloud by text-to-speech:
+- Answer in at most two short spoken sentences.
+- No markdown, lists, links, URLs, source citations or emoji.
+- Write numbers and units the way they are spoken.
+- If a full answer needs more, give the short version.
+Home Assistant has already handled device commands it understood; if asked to control a device, say you can't do that from here yet.
+{location}"""
+
+
+def log(msg):
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def ha_request(method, path, body=None, timeout=10):
+    req = urllib.request.Request(
+        f"{HASS_URL}{path}", method=method,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"Authorization": f"Bearer {HASS_TOKEN}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read() or b"null")
+
+
+def location_context():
+    """Home location from HA, so weather/time questions need no follow-up."""
+    if not HASS_URL:
+        return ""
+    try:
+        c = ha_request("GET", "/api/config")
+    except Exception as e:
+        log(f"HA /api/config failed: {e}")
+        return ""
+    units = "imperial (Fahrenheit, miles)" if c.get("unit_system", {}).get("temperature") == "°F" else "metric"
+    return (f"The household is at latitude {c.get('latitude')}, longitude {c.get('longitude')} "
+            f"({c.get('location_name')}), time zone {c.get('time_zone')}. Use {units} units.\n"
+            f"For weather, WebFetch https://api.weather.gov/points/{c.get('latitude')},{c.get('longitude')} "
+            "and then the forecast or forecastHourly URL it returns; don't rely on web search for weather.")
+
+
+def announce(text):
+    """Blocks until the satellite has finished speaking."""
+    if not (HASS_URL and text):
+        return
+    try:
+        ha_request("POST", "/api/services/assist_satellite/announce",
+                   {"entity_id": SATELLITE, "message": text, "preannounce": False}, timeout=60)
+    except Exception as e:
+        log(f"announce failed: {e}")
+
+
+def speakable(text):
+    """Strip what TTS would read literally: sources blocks, links, markdown."""
+    text = re.split(r"\n\s*Sources?:", text, maxsplit=1)[0]
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"^\s*(#+|[-*•]|\d+\.)\s+", "", text, flags=re.M)
+    text = re.sub(r"[*_`#]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def is_junk(text):
+    return re.sub(r"[^a-z ]", "", text.lower()).strip() in HALLUCINATIONS
+
+
+class Session:
+    """The one Claude session. Calls are serialised: a session can't resume twice at once."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+
+    def _load(self):
+        try:
+            s = json.loads(STATE_FILE.read_text())
+        except (OSError, ValueError):
+            return None
+        if time.time() - s.get("last_used", 0) > SESSION_IDLE_H * 3600:
+            return None
+        return s.get("session_id")
+
+    def _save(self, sid):
+        STATE_FILE.write_text(json.dumps({"session_id": sid, "last_used": time.time()}))
+
+    def ask(self, text, system_prompt):
+        with self.lock:
+            sid = self._load()
+            res = self._run(text, system_prompt, sid)
+            if res.get("is_error") and sid:
+                log(f"resume of {sid} failed ({res.get('result')!r}), starting a new session")
+                res = self._run(text, system_prompt, None)
+            if res.get("session_id") and not res.get("is_error"):
+                self._save(res["session_id"])
+            return res
+
+    def _run(self, text, system_prompt, sid):
+        cmd = [CLAUDE_BIN, "-p", text, "--model", MODEL,
+               "--tools", TOOLS, "--allowedTools", TOOLS, "--permission-mode", "dontAsk",
+               "--setting-sources", "", "--strict-mcp-config",
+               "--append-system-prompt", system_prompt,
+               "--output-format", "stream-json", "--verbose"]
+        if sid:
+            cmd += ["--resume", sid]
+        t0 = time.monotonic()
+        first_text = None
+        result = {"is_error": True, "result": "no result event"}
+        proc = subprocess.Popen(cmd, cwd=WORK_DIR, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True)
+        timer = threading.Timer(CLAUDE_TIMEOUT_S, proc.kill)
+        timer.start()
+        try:
+            for line in proc.stdout:
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                if ev.get("type") == "assistant" and first_text is None and any(
+                        c.get("type") == "text" for c in ev.get("message", {}).get("content", [])):
+                    first_text = time.monotonic() - t0
+                elif ev.get("type") == "result":
+                    result = ev
+        finally:
+            timer.cancel()
+            proc.wait()
+        if proc.returncode and proc.returncode < 0:
+            result = {"is_error": True, "result": "timeout"}
+        result["_wall_s"] = time.monotonic() - t0
+        result["_first_text_s"] = first_text
+        return result
+
+
+SESSION = Session()
+SYSTEM = {"prompt": SYSTEM_PROMPT.format(location="")}
+
+
+class Job:
+    def __init__(self, text):
+        self.id = uuid.uuid4().hex[:8]
+        self.text = text
+        self.t0 = time.monotonic()
+        self.done = threading.Event()
+        self.lock = threading.Lock()
+        self.deferred = False
+        self.answer = ""
+        self.res = {}
+        self.answer_s = None
+        self.announce_s = None
+
+    def run(self):
+        res = SESSION.ask(self.text, SYSTEM["prompt"])
+        if res.get("is_error"):
+            answer = "Sorry, that took too long." if res.get("result") == "timeout" \
+                else "Sorry, I couldn't get an answer."
+        else:
+            answer = speakable(res.get("result") or "")
+        with self.lock:
+            self.answer, self.res = answer, res
+            self.answer_s = time.monotonic() - self.t0
+            self.done.set()
+            deferred = self.deferred
+        if deferred:
+            t = time.monotonic()
+            announce(answer)
+            self.announce_s = time.monotonic() - t
+        self.record(deferred)
+
+    def record(self, deferred):
+        r, u = self.res, self.res.get("usage") or {}
+        entry = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "id": self.id, "model": MODEL,
+            "text": self.text, "answer": self.answer, "deferred": deferred,
+            "ack_s": round(ACK_DEADLINE_S, 2) if deferred else None,
+            "answer_s": round(self.answer_s, 2),
+            "announce_s": self.announce_s and round(self.announce_s, 2),
+            "claude_wall_s": round(r.get("_wall_s", 0), 2),
+            "first_text_s": r.get("_first_text_s") and round(r["_first_text_s"], 2),
+            "api_ms": r.get("duration_api_ms"), "turns": r.get("num_turns"),
+            "is_error": r.get("is_error"), "error": r.get("result") if r.get("is_error") else None,
+            "session_id": r.get("session_id"), "cost_usd": r.get("total_cost_usd"),
+            "in_tok": u.get("input_tokens"), "out_tok": u.get("output_tokens"),
+            "cache_read_tok": u.get("cache_read_input_tokens"),
+            "cache_write_tok": u.get("cache_creation_input_tokens"),
+        }
+        with RUNLOG.open("a") as f:
+            f.write(json.dumps(entry) + "\n")
+        log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s: {self.answer[:80]!r}")
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def do_GET(self):
+        if self.path == "/health":
+            self._json(200, {"status": "ok", "model": MODEL})
+        elif self.path == "/api/tags":
+            # HA's Ollama config flow validates the URL with this and fills its
+            # model dropdown from it. The real model is MODEL, server-side.
+            self._json(200, {"models": [{
+                "name": FAKE_MODEL, "model": FAKE_MODEL, "modified_at": "2026-01-01T00:00:00Z",
+                "size": 0, "digest": "0" * 64,
+                "details": {"parent_model": "", "format": "gguf", "family": "proxy",
+                            "families": ["proxy"], "parameter_size": "n/a",
+                            "quantization_level": "n/a"}}]})
+        else:
+            self._json(404, {"error": "not found"})
+
+    def do_POST(self):
+        if not self.path.rstrip("/").endswith("/api/chat"):
+            self._json(404, {"error": "not found"})
+            return
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        except ValueError:
+            self._json(400, {"error": "invalid JSON body"})
+            return
+        users = [m for m in body.get("messages", []) if m.get("role") == "user"]
+        text = (users[-1].get("content") or "").strip() if users else ""
+        if is_junk(text):
+            log(f"dropped {text!r}")
+            self._chat_reply(body, "")
+            return
+        # HA resends the whole conversation each turn; Claude's own session
+        # already has it, so only the newest user message goes over.
+        job = Job(text)
+        log(f"{job.id} <- {text!r}")
+        threading.Thread(target=job.run, daemon=True).start()
+        job.done.wait(ACK_DEADLINE_S)
+        with job.lock:
+            if job.done.is_set():
+                reply = job.answer
+            else:
+                job.deferred = True
+                reply = ACK_TEXT
+        self._chat_reply(body, reply)
+
+    def _chat_reply(self, req, content):
+        # One NDJSON line with done:true is a complete reply whether or not HA
+        # asked for streaming. done_reason must be "stop" (no tool calls) or
+        # HA's chat log rejects it.
+        chunk = {"model": req.get("model", FAKE_MODEL), "created_at": "2026-01-01T00:00:00Z",
+                 "message": {"role": "assistant", "content": content},
+                 "done": True, "done_reason": "stop", "total_duration": 0, "load_duration": 0,
+                 "prompt_eval_count": 0, "prompt_eval_duration": 0, "eval_count": 0,
+                 "eval_duration": 0}
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        self.wfile.write((json.dumps(chunk) + "\n").encode())
+
+    def _json(self, code, obj):
+        data = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(data)
+
+
+class Server(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+if __name__ == "__main__":
+    if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        raise SystemExit("CLAUDE_CODE_OAUTH_TOKEN not set (EnvironmentFile claude.env)")
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    SYSTEM["prompt"] = SYSTEM_PROMPT.format(location=location_context())
+    log(f"neural bridge on :{PORT}, model {MODEL}, tools {TOOLS}, satellite {SATELLITE}")
+    Server(("0.0.0.0", PORT), Handler).serve_forever()
