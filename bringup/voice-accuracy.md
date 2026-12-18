@@ -1,7 +1,9 @@
 # Voice accuracy: test set and failure triage (SQU-12)
 
-Find which stage fails before tuning anything. The largest failure bucket picks the next ticket
-(SQU-13 mic, SQU-14 STT / end-of-speech, SQU-15 agent).
+Acceptance test for the voice pipeline: HA local intents first, anything they don't match falls through to Claude
+Code (SQU-15, SQU-16). Run it after those two land. Re-planned 2026-12-18: the SQU-9 data already showed ~0 STT
+mishears and agent-side failures, so the agent was replaced before this full recording. Score each failure by path
+(local intent vs Claude); the largest bucket picks the next ticket.
 
 **Setup at test time**
 - Node: prototype (SPH0645), `gain_factor: 4`, `auto_gain: 31dBFS`, `noise_suppression_level: 2`, wake cutoff 0.85
