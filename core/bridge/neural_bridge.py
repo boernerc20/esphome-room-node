@@ -43,6 +43,7 @@ SESSION_IDLE_H = float(os.environ.get("SESSION_IDLE_H", "12"))
 HASS_URL = os.environ.get("HASS_URL", "").rstrip("/")
 HASS_TOKEN = os.environ.get("HASS_TOKEN", "")
 SATELLITE = os.environ.get("SATELLITE", "assist_satellite.bedroom_node_assist_satellite")
+WEATHER_REFRESH_S = float(os.environ.get("WEATHER_REFRESH_S", "600"))
 FAKE_MODEL = "neural-core"
 
 # What faster-whisper produces on silence or noise. A false wake that reaches
@@ -81,16 +82,79 @@ def location_context():
     except Exception as e:
         log(f"HA /api/config failed: {e}")
         return ""
+    lat, lon = round(c.get("latitude", 0), 4), round(c.get("longitude", 0), 4)
     units = "imperial (Fahrenheit, miles)" if c.get("unit_system", {}).get("temperature") == "°F" else "metric"
-    return (f"The household is at latitude {c.get('latitude')}, longitude {c.get('longitude')} "
-            f"({c.get('location_name')}), time zone {c.get('time_zone')}. Use {units} units.\n"
-            f"For weather, WebFetch https://api.weather.gov/points/{c.get('latitude')},{c.get('longitude')} "
-            "and then the forecast or forecastHourly URL it returns; don't rely on web search for weather.")
+    ctx = (f"The household is at latitude {lat}, longitude {lon} ({c.get('location_name')}), "
+           f"time zone {c.get('time_zone')}. Use {units} units.\n")
+    # The NWS points lookup never changes for a fixed location; resolving it
+    # here saves Claude one WebFetch round trip (~2 s) on every weather question.
+    points = f"https://api.weather.gov/points/{lat},{lon}"
+    try:
+        p = nws_get(points)["properties"]
+        WEATHER.start(p["forecast"], p["forecastHourly"])
+        return ctx + (f"Weather questions come with a current NWS forecast attached; answer from it. "
+                      f"If it is missing, WebFetch {p['forecast']} (daily) or {p['forecastHourly']} "
+                      "(hourly). Don't use web search for weather.")
+    except Exception as e:
+        log(f"NWS points lookup failed ({e}), Claude will look it up")
+        return ctx + (f"For weather, WebFetch {points} and then the forecast or forecastHourly URL it "
+                      "returns; don't use web search for weather.")
+
+
+def nws_get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "neural-core-bridge",
+                                               "Accept": "application/geo+json"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.loads(resp.read())
+
+
+class Weather:
+    """NWS forecast kept fresh in the background and attached to weather questions,
+    so Claude answers in one turn instead of fetching (~5 s -> ~1.5 s)."""
+
+    WORDS = re.compile(r"\b(weather|forecast|rain\w*|snow\w*|sunny|cloudy|wind\w*|storm\w*|"
+                       r"temperature|degrees|cold\w*|hot\w*|warm\w*|freez\w*|umbrella|jacket|coat|humid\w*)\b", re.I)
+
+    def __init__(self):
+        self.text = ""
+        self.fetched = 0.0
+
+    def start(self, daily_url, hourly_url):
+        self.urls = (daily_url, hourly_url)
+        self.refresh()
+        threading.Thread(target=self._loop, daemon=True).start()
+
+    def _loop(self):
+        while True:
+            time.sleep(WEATHER_REFRESH_S)
+            self.refresh()
+
+    def refresh(self):
+        try:
+            daily = nws_get(self.urls[0])["properties"]["periods"][:8]
+            hourly = nws_get(self.urls[1])["properties"]["periods"][:12]
+        except Exception as e:
+            log(f"NWS refresh failed: {e}")
+            return
+        lines = [f"Hourly (first line = now): " + "; ".join(
+                     f"{h['startTime'][11:16]} {h['temperature']}{h['temperatureUnit']} {h['shortForecast']}, "
+                     f"rain {(h.get('probabilityOfPrecipitation') or {}).get('value') or 0}%" for h in hourly)]
+        lines += [f"{d['name']}: {d['detailedForecast']}" for d in daily]
+        self.text, self.fetched = "\n".join(lines), time.time()
+
+    def attach(self, text):
+        if not self.text or not self.WORDS.search(text) or time.time() - self.fetched > 3 * WEATHER_REFRESH_S:
+            return text
+        age = int((time.time() - self.fetched) / 60)
+        return f"{text}\n\n[NWS forecast for home, fetched {age} min ago]\n{self.text}"
+
+
+WEATHER = Weather()
 
 
 def announce(text):
     """Blocks until the satellite has finished speaking."""
-    if not (HASS_URL and text):
+    if not (HASS_URL and SATELLITE and text):
         return
     try:
         ha_request("POST", "/api/services/assist_satellite/announce",
@@ -196,7 +260,7 @@ class Job:
         self.announce_s = None
 
     def run(self):
-        res = SESSION.ask(self.text, SYSTEM["prompt"])
+        res = SESSION.ask(WEATHER.attach(self.text), SYSTEM["prompt"])
         if res.get("is_error"):
             answer = "Sorry, that took too long." if res.get("result") == "timeout" \
                 else "Sorry, I couldn't get an answer."

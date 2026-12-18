@@ -9,6 +9,8 @@ Type=simple
 # claude.env holds CLAUDE_CODE_OAUTH_TOKEN; bridge.env holds HASS_URL/HASS_TOKEN and overrides.
 EnvironmentFile=%h/.config/neural-core/claude.env
 EnvironmentFile=%h/.config/neural-core/bridge.env
+# Skips the CLI's telemetry/update checks: ~270 ms less startup per request.
+Environment=CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1
 ExecStart=/usr/bin/python3 -u %h/neural-core/neural_bridge.py
 Restart=on-failure
 RestartSec=3

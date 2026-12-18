@@ -19,6 +19,8 @@ HA thinks the bridge is an Ollama server, so it needs no custom integration. The
   and speaks the answer later with `assist_satellite.announce`;
 - keeps one Claude session for the household (`~/neural-core/session.json`), starting a new one
   after 12 h idle;
+- keeps an NWS forecast (daily + hourly for the HA home location) refreshed every 10 min and
+  attaches it to weather-sounding questions, so Claude answers in one turn with no web fetch;
 - strips markdown, links and "Sources:" blocks before TTS;
 - writes one line per request to `~/neural-core/runs.jsonl` (answer time, announce time, turns,
   tokens, cost).
@@ -58,5 +60,18 @@ Logs: `journalctl --user -u neural-bridge -f`.
 | Sonnet 5 | 1.1–1.6 | 7.9–10.1 |
 | **Opus 5.5** | **0.7–1.0** | **6.4–6.6** |
 
-Opus was fastest and its quota use was about the same, so `MODEL=claude-opus-5-5`. Plan for
-simple answers back in ~1–2 s; anything needing the web is acked first and announced 6–10 s later.
+Opus was fastest and its quota use was about the same, so `MODEL=claude-opus-5-5`.
+
+## Latency after tuning (2026-12-18, Opus, through the bridge)
+
+| Change | Effect |
+|---|---|
+| `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | CLI overhead outside the API call ~350 → ~80 ms |
+| NWS forecast cache attached to weather questions | weather 5–8 s (2–3 turns) → 1.3–2.0 s (1 turn) |
+
+General questions take 0.9–1.3 s, weather 1.3–2.0 s, both under the 4 s ack deadline, so they
+come back directly with no "On it.". Only questions that need a web search get the ack/announce path.
+
+Tried and rejected: exposing `weather.forecast_home` to Assist. HA's weather intent answers
+"tomorrow", "this weekend" and "forecast for tomorrow" with *current* conditions, so it would
+trade accuracy for speed.
