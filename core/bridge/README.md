@@ -91,3 +91,14 @@ come back directly with no "On it.". Only questions that need a web search get t
 Tried and rejected: exposing `weather.forecast_home` to Assist. HA's weather intent answers
 "tomorrow", "this weekend" and "forecast for tomorrow" with *current* conditions, so it would
 trade accuracy for speed.
+
+## Measuring
+
+`python3 ~/neural-core/runs_report.py [--since YYYY-MM-DD]` on jarvis-node summarises
+`runs.jsonl`: direct vs deferred, answer-time p50/p90, turns, API-equivalent cost per day.
+
+First day (2026-12-18, 11 real requests, 0 errors): direct answers p50 1.8 s / p90 2.2 s. The 3
+deferred ones were weather, all from before the forecast cache. Cached steady state is
+about $0.006–0.02 API-equivalent per simple question (~8k input tokens, mostly tool schemas);
+the day's $0.15 mean is inflated by test-time cache misses. Replacing Claude Code's system prompt
+with ours saved only ~2.2k tokens and no time, so the default stays.
