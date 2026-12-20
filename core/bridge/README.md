@@ -71,6 +71,8 @@ Logs: `journalctl --user -u neural-bridge -f`.
   `<light>` expansion includes "lamp", so from a satellite those meant "the lights in this area"
   (Bedroom Ring Light, SQU-15 C9). Sentence triggers run before built-in intents. "Turn off the
   lights" from the bedroom still means the Ring Light; harmless, since every wake resets it.
+- 38 PC/NAS/Pi temperature sensors (`sensor.192_168_1_*`) unexposed from Assist 2026-12-20 (Chris):
+  no voice use, and they padded every Claude request. Re-expose with one bulk `expose_to`.
 - Hermes voice leftovers removed 2026-12-18: `intent_script: HermesAsk` and
   `rest_command.hermes_voice_escalate` (via ha-mcp's YAML tool, config check OK) and the HermesAsk
   file in `custom_sentences/en/` (Chris, File editor). "Ask hermes …" now falls through to Claude.
