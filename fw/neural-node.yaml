@@ -167,6 +167,7 @@ switch:
       - microphone.mute: mic
       - light.turn_on:
           id: ring
+          brightness: 100%
           effect: "None"
           red: 12%
           green: 0%
@@ -199,6 +200,8 @@ light:
     color_correct: [50%, 50%, 50%]
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
+    # Every status turn_on sets brightness: 100%. The effects only write colours, so a
+    # brightness left low from HA or voice ("set the ring light to 20%") hid them (SQU-15).
     effects:
       # Listening — breathing blue
       - addressable_lambda:
@@ -267,6 +270,7 @@ micro_wake_word:
               args: [wake_word.c_str()]
           - light.turn_on:
               id: ring
+              brightness: 100%
               effect: "Listening"
           - voice_assistant.start:
               wake_word: !lambda return wake_word;
@@ -339,6 +343,7 @@ voice_assistant:
         then:
           - light.turn_on:
               id: ring
+              brightness: 100%
               effect: "Listening"
 
   on_stt_end:
@@ -349,6 +354,7 @@ voice_assistant:
         then:
           - light.turn_on:
               id: ring
+              brightness: 100%
               effect: "Thinking"
 
   on_tts_start:
@@ -359,6 +365,7 @@ voice_assistant:
         then:
           - light.turn_on:
               id: ring
+              brightness: 100%
               effect: "Speaking"
     - logger.log: "MWW: stopping"
     - micro_wake_word.stop:
@@ -387,6 +394,7 @@ voice_assistant:
         then:
           - light.turn_on:
               id: ring
+              brightness: 100%
               effect: "None"
               red: 100%
               green: 0%
