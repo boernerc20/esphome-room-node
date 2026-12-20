@@ -66,9 +66,11 @@ Logs: `journalctl --user -u neural-bridge -f`.
 - Light names (2026-12-18): `light.living_room_lamp` "Living Room Lamp" (alias "Lamp"),
   `light.bedroom_node_ring_light` "Ring Light", `light.bedroom_node_status_led` "Status LED" (not
   exposed to Assist). `light.exit_sign_exit_sign` has the alias "Exit Sign" (SQU-15).
-- `custom_sentences/en/lamp_color.yaml` (source: `core/ha/custom_sentences/en/`) pins
-  "make the lamp <colour>" to the Living Room Lamp. Without it, HA's `<light>` expansion includes
-  "lamp", so from a satellite it meant "the lights in this area" (Bedroom Ring Light, SQU-15 C9).
+- Automation `automation.voice_lamp_colour` ("Voice: the lamp") pins "the lamp" to the Living Room
+  Lamp for colour ("make the lamp white", basic colours only) and on/off (Chris, 2026-12-20). HA's
+  `<light>` expansion includes "lamp", so from a satellite those meant "the lights in this area"
+  (Bedroom Ring Light, SQU-15 C9). Sentence triggers run before built-in intents. "Turn off the
+  lights" from the bedroom still means the Ring Light; harmless, since every wake resets it.
 - Hermes voice leftovers removed 2026-12-18: `intent_script: HermesAsk` and
   `rest_command.hermes_voice_escalate` (via ha-mcp's YAML tool, config check OK) and the HermesAsk
   file in `custom_sentences/en/` (Chris, File editor). "Ask hermes …" now falls through to Claude.
@@ -122,7 +124,7 @@ fuzzy-matched `HassVacuumCleanArea` there; strict has no match, so in real use i
 | Result | Phrases |
 |---|---|
 | Local, right target | C1–C7, C10, Q1, Q3, Q4, Q6, H1, H2, H4, H5, H6, H10 (sentence trigger) |
-| Local, **wrong target** | C8, C9 "make the lamp blue/white" → Bedroom Ring Light. Fixed: `lamp_color.yaml` |
+| Local, **wrong target** | C8, C9 "make the lamp blue/white" → Bedroom Ring Light. Fixed: "Voice: the lamp" automation (also "turn on/off the lamp", same bug) |
 | No local match → Claude, right | Q2 humidity 2.7 s, Q5 shopping list 3.8 s, Q7 nozzle 3.1 s, Q8 vacuum, Q9 Christmas 1.9 s, Q10 1.0 s, H7 hot pink, H8 reminder (deferred, added to `todo.reminders`), H9 two actions |
 | No local match, should be local | H3 "exit sign" (entity name "Exit Sign Exit Sign"). Fixed: alias |
 
@@ -135,3 +137,7 @@ False-wake junk is dropped with empty speech on purpose.
 
 Re-run the tier-1 check without touching the house:
 `ha_call_service(ws_command="conversation/agent/homeassistant/debug", data={"sentences": [...], "language": "en", "device_id": "860c217df2cf76c7fd77e5cfad2c5ce8"})`.
+
+Ring light (2026-12-20): the H5 test phrase "set the ring light to twenty percent" left the ring at
+20%, and since the status effects only write colours, the wake/listening ring went invisible (gamma
+plus the 50% current cap). Firmware now sets `brightness: 100%` on every status `turn_on`.
