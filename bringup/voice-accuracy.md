@@ -7,8 +7,9 @@ mishears and agent-side failures, so the agent was replaced before this full rec
 
 **Setup at test time**
 - Node: prototype (SPH0645), `gain_factor: 4`, `auto_gain: 31dBFS`, `noise_suppression_level: 2`, wake cutoff 0.85
-- Pipeline "Jarvis": `stt.faster_whisper_2` (small-int8, beam 2) → `conversation.jarvis_standalone`
-  (Ollama, `prefer_local_intents: true`) → Piper
+- Pipeline "Jarvis": `stt.faster_whisper_2` (small-int8, beam 2) → `prefer_local_intents: true`, else
+  `conversation.neural_core` (Claude via the bridge, `core/bridge/`) → Piper
+- Claude path logs: `~/neural-core/runs.jsonl` on jarvis-node (`runs_report.py`)
 - Logging: `neural-runlog.service` on jarvis-node → `/mnt/ai/apps/neural-runlog/runs.jsonl`
 - Audio: HA saves every run's STT input to `/share/assist_pipeline/<id>/Jarvis/<run>/01_stt-*.wav`
 
@@ -25,12 +26,13 @@ mishears and agent-side failures, so the agent was replaced before this full rec
 
 Already failing before the test (from `runs.jsonl`):
 - **C9** "Make the lamp white" (12-04, 12-15): local intent set the colour on `Bedroom` + `Ring Light` +
-  the node status LED, not `Lamp`. Expect `intent` on C9; C8 "blue" hit `Lamp` correctly on 11-18.
+  the node status LED, not `Lamp`. Fixed in SQU-15 by the "Voice: the lamp" automation, so C8/C9 should now pass.
 - 12-14 "Turn on the Table Lamp" fell through to the LLM and failed with `upstream (OpenRouter) error 502`:
-  the "Ollama" agent goes out to OpenRouter. That is the "does nothing" case → SQU-15.
+  the "Ollama" agent goes out to OpenRouter. That is the "does nothing" case → SQU-15 (agent replaced by Claude).
 
-Agent-side, not part of this test: about 40 PC/NAS temperature sensors (`sensor.192_168_1_*`) are
-exposed to Assist. They bloat the LLM's entity list. Review in SQU-15.
+SQU-15 text run (2026-12-18, results in `core/bridge/README.md`): with text input, every phrase now lands on
+the right target, locally or through Claude. So any failure in this recording is audio-side (wake, end-of-speech,
+STT) or a deferred answer. The PC/NAS temperature sensors were unexposed from Assist 2026-12-20.
 
 ## Procedure
 
@@ -57,9 +59,9 @@ Expected transcript = the phrase text, case and punctuation ignored.
 | C4 | Turn off the fan | … off |
 | C5 | Turn off the bedside light | `switch.mini_smart_wi_fi_plug` off |
 | C6 | Turn on the bedside light | … on |
-| C7 | Set the lamp to fifty percent | `light.lamp` brightness 50 % |
-| C8 | Make the lamp blue | `light.lamp` blue |
-| C9 | Make the lamp white | `light.lamp` white |
+| C7 | Set the lamp to fifty percent | `light.living_room_lamp` brightness 50 % |
+| C8 | Make the lamp blue | `light.living_room_lamp` blue |
+| C9 | Make the lamp white | `light.living_room_lamp` white |
 | C10 | Add milk to my shopping list | `todo.shopping_list` + "milk" (delete it afterwards) |
 
 ### Questions (answers come from state or the LLM)
@@ -83,7 +85,7 @@ Expected transcript = the phrase text, case and punctuation ignored.
 |---|---|---|
 | H1 | Turn on TRON | Short all-caps name, sounds like "turn"/"Ron" |
 | H2 | Turn off the tree | "tree" vs "three" |
-| H3 | Turn off the exit sign | Entity name is "Exit Sign Exit Sign"; earlier runs replied with empty speech |
+| H3 | Turn off the exit sign | Entity name is "Exit Sign Exit Sign" (alias "Exit Sign" since SQU-15); earlier runs replied with empty speech |
 | H4 | Turn on the Foundry chamber light | Uncommon device name |
 | H5 | Set the ring light to twenty percent | Node's own ring, number |
 | H6 | Turn off the ring light | Undo H5 |
