@@ -345,11 +345,13 @@ def cmd_eos(a):
         for r, _ in clips():
             pcm = wav_pcm(BENCH / "wav" / r["wav"])
             out = {"wav": r["wav"], "dur": float(r["dur"]), "ref": refs.get(r["wav"]), "heard": r["heard"]}
+            # Same model, beam and prompt as the live service for both, so only the cut differs.
+            out["full"], _ = transcribe(m, pcm_float(pcm), a.beam, CURRENT_PROMPT)
             for name, sil in SENS.items():
                 end, why = vad_end(pcm, sil)
                 out[name] = {"end": end, "why": why}
                 if name == "aggressive" and end:  # what Whisper hears if HA stops there
-                    out[name]["text"], _ = transcribe(m, pcm_float(pcm[:int(end * 32000) & ~1]), a.beam, "")
+                    out[name]["text"], _ = transcribe(m, pcm_float(pcm[:int(end * 32000) & ~1]), a.beam, CURRENT_PROMPT)
             f.write(json.dumps(out) + "\n")
             print(r["wav"][-40:], {k: out[k]["end"] for k in SENS}, out["dur"], file=sys.stderr)
 
@@ -366,6 +368,8 @@ def cmd_report(a):
     tv = {r["wav"] for r in refs.values() if TV_RUN[0] <= (r["ts"] or "")[:16] <= TV_RUN[1]}
     hard = {w for w, r in refs.items() if HARD.search(" ".join(words(r["ref"])))}
     cmds = {w for w, r in refs.items() if r["phrase"].startswith("C")}  # the 10 SQU-12 commands
+    # Clips of 8 s or more are turns the TV kept open: their WER is mostly TV words, an eos problem.
+    short = {r["wav"] for r in read_tsv("index.tsv") if float(r["dur"]) < 8}
     by = {}
     for j in map(json.loads, (BENCH / "results.jsonl").open()):
         if j["wav"] in refs:
@@ -384,11 +388,11 @@ def cmd_report(a):
 
     print(f"Clips with a reference: {len(refs)} ({len(hard)} hard, {len(tv)} from the TV run). "
           f"jarvis-node i9-9900K, {THREADS} threads, int8, VAD filter on. Commands = SQU-12 C1–C10 runs ({len(cmds)}).\n")
-    print("| Model | Beam | Prompt | WER % | Hard WER % | TV WER % | Commands WER % | Clips wrong % | STT p50 ms | p90 ms | max ms |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Model | Beam | Prompt | WER % | WER < 8 s % | Hard WER % | TV WER % | Commands WER % | Clips wrong % | STT p50 ms | p90 ms | max ms |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for (model, beam, pname), rows in sorted(by.items(), key=lambda kv: wer(kv[1])):
         ms = [j["ms"] for j in rows]
-        print(f"| {model} | {beam} | {pname} | {wer(rows):.1f} | {wer(rows, hard):.1f} | {wer(rows, tv):.1f} | {wer(rows, cmds):.1f} | "
+        print(f"| {model} | {beam} | {pname} | {wer(rows):.1f} | {wer(rows, short):.1f} | {wer(rows, hard):.1f} | {wer(rows, tv):.1f} | {wer(rows, cmds):.1f} | "
               f"{sent(rows):.0f} | {pct(ms, .5)} | {pct(ms, .9)} | {max(ms)} |")
     eos = BENCH / "eos.jsonl"
     if eos.exists():
@@ -402,7 +406,7 @@ def cmd_report(a):
             drop = ""
             if name == "aggressive":
                 drop = sum(1 for r in rows if r["ref"] and r[name].get("text") is not None
-                           and edits(r["ref"], r[name]["text"])[0] > edits(r["ref"], r["heard"] or "")[0])
+                           and "full" in r and edits(r["ref"], r[name]["text"])[0] > edits(r["ref"], r["full"])[0])
             print(f"| {name} | {sil} | {len(early)}/{len(rows)} | "
                   f"{statistics.median(early) if early else 0:.2f} | {drop} |")
 
