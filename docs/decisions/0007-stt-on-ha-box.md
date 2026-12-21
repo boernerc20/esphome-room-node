@@ -1,0 +1,35 @@
+# 0007 — Speech-to-text on the HA box: Fluid Speech Pro, not Whisper (2026-12-21)
+
+**Decision (proposed, Chris to confirm).** A customer's HA box runs STT and TTS itself, with the official
+add-ons. STT is the Whisper add-on with its defaults, which on English loads **Fluid Speech Pro** (a parakeet
+fine-tune on sherpa-onnx). TTS is Piper with `en_US-lessac-medium`. This closes the "STT on the HA box" open
+item in decision 0006: everything can live on the HA box, on a 4 GB+ box.
+
+**Why (SQU-19, `bringup/stt-ab.md`).** Measured on the HA Pi 5:
+
+| | Pi 5 | Target |
+|---|---|---|
+| FSP STT p50 / p90 | 0.42 s / 0.96 s | p50 ≤ 1.5 s |
+| Whisper small-int8 / base.en / tiny.en | 5.3 s / 5.7 s / 1.6 s p50 | misses |
+| Same local action as the ref (FSP vs jarvis-node prompted small-int8) | 78 % vs 92 % | no worse than jarvis-node: **missed** |
+| Piper medium vs high, 64-char sentence | 0.49 s vs 2.5 s | |
+| Extra RAM (FSP + Piper + Claude Code) | ~1.8 GB | |
+
+FSP misses the accuracy target. It takes no initial prompt, so it gets names and numbers wrong more often.
+Most of its misses either fall through to the Neural Core (TV bleed) or can be fixed with custom sentences;
+about 3 in 88 are real mishears. Whisper on the Pi is 5× too slow, so FSP is the only local option.
+
+**Alternatives rejected.**
+
+| Option | Why not |
+|---|---|
+| Whisper add-on on the Pi (any size) | 1.6–5.7 s p50; with the home-names prompt it loops for up to 96 s on 13 % of clips |
+| Speech-to-Phrase | Commands only (no Claude requests); 55 % same action, 9 wrong actions in 88 |
+| Kroko streaming (Whisper add-on `sherpa_streaming`) | 0.24 s but 62 % same action |
+| A second box for STT (jarvis-node today) | What 0006 set out to avoid |
+| HA Cloud STT as the default | A subscription per customer; kept as the fallback for slow boxes. Not measured |
+
+**Open.** Final WER after SQU-14 settles its refs. Live times with the Neural Core add-on running (SQU-18).
+Pi 4 / HA Green latency. The custom sentences for FSP ship with the SQU-18 add-on.
+
+**Hardware impact.** None.
