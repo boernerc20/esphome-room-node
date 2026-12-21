@@ -5,6 +5,12 @@ substitutions:
   # data GPIO you use and led_count to your ring's LED count (GPIO21 is free/safe).
   led_pin: GPIO21
   led_count: "27"
+  # Temperature/humidity sensor, loads fw/th/<th_sensor>.yaml. Same entity names and ids on both.
+  # aht20 = prototype (AHT20 breakout); sht40 = v1 board: esphome -s th_sensor sht40 run fw/neural-node.yaml
+  th_sensor: aht20
+
+packages:
+  th: !include th/${th_sensor}.yaml
 
 esphome:
   name: ${name}
@@ -479,24 +485,6 @@ sensor:
               if (x < 0.34f) return {"Default USB"};
               if (x < 0.63f) return {"1.5 A"};
               return {"3.0 A"};
-
-  # v1 board: Sensirion SHT40 at 0x44 (decision 0005). The breadboard still has an AHT20
-  # breakout; for it use `platform: aht10` + `variant: AHT20` (git history) instead.
-  - platform: sht4x
-    temperature:
-      name: "${friendly_name} Temperature"
-      id: room_temperature
-      unit_of_measurement: "°F"
-      filters:
-        - lambda: return x * (9.0/5.0) + 32.0;
-        # Round the published value so Assist reads "74 degrees", not 74.2918701171875
-        - round: 0
-    humidity:
-      name: "${friendly_name} Humidity"
-      id: room_humidity
-      filters:
-        - round: 0
-    update_interval: 30s
 
   - platform: wifi_signal
     name: "${friendly_name} WiFi Signal"
