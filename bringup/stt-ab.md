@@ -42,21 +42,25 @@ wake in 30 in SQU-12 (H6, ~2 m with TV). Proposal: keep 0.85 and revisit only if
 
 ## Running it
 
-1. **Chris, once:** copy HA's audio to the bench with mtimes kept (they match WAVs to runs). From the HA
-   *Advanced SSH & Web Terminal*:
+1. Copy HA's audio, keeping mtimes (they match WAVs to runs). jarvis-node has an `ha` SSH alias. The HA
+   SSH add-on has no SFTP, so stream it with tar:
    ```sh
-   scp -rp /share/assist_pipeline chris@192.168.1.30:/mnt/ai/apps/stt-bench/wav/
+   ssh jarvis-node 'cd /mnt/ai/apps/stt-bench/wav && ssh ha "tar -C /share -cf - assist_pipeline" | tar -xf -'
    ```
-2. Start the run (a few hours, safe to restart):
+2. Start the run (a few hours, safe to restart; a config cut short is redone):
    ```sh
-   ssh jarvis-node 'nohup /mnt/ai/apps/stt-bench/repo/tools/stt_ab_run.sh > /mnt/ai/apps/stt-bench/run.log 2>&1 &'
+   ssh jarvis-node 'setsid nohup /mnt/ai/apps/stt-bench/repo/tools/stt_ab_run.sh > /mnt/ai/apps/stt-bench/run.log 2>&1 &'
    ```
-3. **Chris, review:** `refs.tsv` rows marked `CHECK` are clips where large-v3 and the live transcript disagree
-   and there is no SQU-12 phrase to settle it. Listen to the clip and fix the `ref` column (what was actually
-   said to Jarvis; leave out TV speech). Then `stt_ab.py report > report.md` again. SQU-12 runs are filled in
-   from the phrase table.
-4. Paste `report.md` below, pick the config, then update `wyoming-whisper.service` (model, beam, prompt) and
-   `select.bedroom_node_finished_speaking_detection` if the eos replay supports it.
+   It runs the grid, then the eos replay, then `resolve`, then `report.md`. A model whose beam-1 p50 is over
+   2.5 s skips its other configs: it can't meet the target.
+3. **References.** SQU-12 runs get the phrase text. The other clips get large-v3's transcript. Where that
+   disagrees with the live transcript (`CHECK`, 25 of 159), `resolve` lets the big models vote with no
+   prompt (large-v3, large-v3-turbo, distil-large-v3, medium.en, distil-medium.en). 3 agreeing → `auto`,
+   otherwise `-` and the clip is left out. To override a row by ear, set its `ref` and `check = hand`.
+4. Put `report.md` under Results, pick the config, then (with Chris's OK) update `wyoming-whisper.service`
+   (model, beam, prompt) and `select.bedroom_node_finished_speaking_detection` if the eos replay supports it.
+
+The same bench, WAVs and refs are reused on the HA Pi 5 in SQU-19 (customer installs run STT on the HA box).
 
 **Pick rule:** lowest WER with STT p90 ≤ ~1 s on jarvis-node. If two are within 1 point, take the faster one.
 Hard WER and the commands decide ties, since those are what local intents act on.
