@@ -12,10 +12,13 @@ cp /mnt/ai/apps/neural-runlog/runs.jsonl runs.jsonl
 $S index
 [[ -s prompt.txt ]] || $S prompt > prompt.txt
 [[ -s refs.tsv ]] || $S refs                    # never overwrite hand-corrected refs
-docker start stp-bench >/dev/null && sleep 30   # retrains on start
-$S stp
-docker stop stp-bench >/dev/null
+if ! grep -q speech-to-phrase results.jsonl 2>/dev/null; then
+  docker start stp-bench >/dev/null && sleep 30   # retrains on start
+  $S stp
+  docker stop stp-bench >/dev/null
+fi
+$S run                                         # grid first: eos would skew its latency
 $S eos
-$S run
+$S resolve
 $S report > report.md
 echo "done: $BENCH/report.md"

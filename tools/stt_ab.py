@@ -17,6 +17,7 @@ the Jarvis pipeline. Works in BENCH (default /mnt/ai/apps/stt-bench):
   python3 stt_ab.py run --models small-int8,distil-small.en --beams 1,5 --prompts none,current,ha
   python3 stt_ab.py stp [--uri 127.0.0.1:10301]    # Speech-to-Phrase on the same clips
   python3 stt_ab.py eos [--model small-int8]
+  python3 stt_ab.py resolve                        # settle CHECK refs by a vote of the big models
   python3 stt_ab.py report > report.md
 
 Configs already in results.jsonl are skipped, so `run` can be stopped and restarted.
@@ -46,7 +47,10 @@ def norm(s):
 
 NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven",
        "8": "eight", "9": "nine", "10": "ten", "20": "twenty", "30": "thirty", "50": "fifty", "100": "hundred"}
-CONTR = {"what's": ["what", "is"], "it's": ["it", "is"], "i'm": ["i", "am"], "don't": ["do", "not"]}
+CONTR = {"what's": ["what", "is"], "it's": ["it", "is"], "i'm": ["i", "am"], "don't": ["do", "not"],
+         "goodnight": ["good", "night"], "3d": ["three", "d"]}
+# No-prompt runs of these vote on refs.tsv rows marked CHECK (`stt_ab.py resolve`).
+JURY = ["large-v3", "large-v3-turbo", "distil-large-v3", "medium.en", "distil-medium.en"]
 
 
 def words(s):
@@ -188,7 +192,7 @@ def clips(need_ref=False):
     refs = {r["wav"]: r for r in read_tsv("refs.tsv")}
     for r in read_tsv("index.tsv"):
         ref = refs.get(r["wav"], {}).get("ref")
-        if need_ref and ref is None:
+        if need_ref and ref in (None, "-"):  # "-": no agreed reference, left out of scoring
             continue
         yield r, ref
 
@@ -231,11 +235,17 @@ def squ12_phrases():
 
 def cmd_run(a):
     pr = prompts()
-    done = set()
-    res = BENCH / "results.jsonl"
-    if res.exists():
-        done = {(j["model"], j["beam"], j["prompt"]) for j in map(json.loads, res.open())}
     data = [(r, pcm_float(wav_pcm(BENCH / "wav" / r["wav"]))) for r, _ in clips(need_ref=True)]
+    res = BENCH / "results.jsonl"
+    rows = [json.loads(l) for l in res.open()] if res.exists() else []
+    n = {}
+    for j in rows:
+        k = (j["model"], j["beam"], j["prompt"])
+        n[k] = n.get(k, 0) + 1
+    # A config cut short by a restart is dropped and run again.
+    done = {k for k, c in n.items() if c >= len(data) or k[0] == "speech-to-phrase"}
+    if len(done) < len(n):
+        res.write_text("".join(json.dumps(j) + "\n" for j in rows if (j["model"], j["beam"], j["prompt"]) in done))
     assert data, "no clips with a reference; run index and refs first"
     for model in a.models.split(","):
         todo = [(b, p) for b in map(int, a.beams.split(",")) for p in a.prompts.split(",")
@@ -252,6 +262,10 @@ def cmd_run(a):
                     f.write(json.dumps({"model": model, "beam": beam, "prompt": pname, "wav": r["wav"],
                                         "dur": float(r["dur"]), "ms": ms, "text": text}) + "\n")
             print(f"{model} beam {beam} prompt {pname}: done", file=sys.stderr)
+            ms = sorted(json.loads(l)["ms"] for l in res.open() if f'"model": "{model}", "beam": {beam}, "prompt": "{pname}"' in l)
+            if ms and ms[len(ms) // 2] > a.max_p50:  # far past the ~1 s target: other beams/prompts won't save it
+                print(f"{model}: p50 {ms[len(ms) // 2]} ms > {a.max_p50}, skipping its other configs", file=sys.stderr)
+                break
         del m
 
 
@@ -283,6 +297,26 @@ def cmd_stp(a):
             text, ms = asyncio.run(one(wav_pcm(BENCH / "wav" / r["wav"])))
             f.write(json.dumps({"model": "speech-to-phrase", "beam": 0, "prompt": "none", "wav": r["wav"],
                                 "dur": float(r["dur"]), "ms": ms, "text": text}) + "\n")
+
+
+def cmd_resolve(a):
+    """Rows marked CHECK get the transcript at least 3 of the jury agree on (no prompt, so no bias toward the
+    entity names), else "-" and are left out. Rows a human edited (check = "hand") are kept."""
+    votes = {}
+    res = BENCH / "results.jsonl"
+    for j in map(json.loads, res.open()) if res.exists() else []:
+        if j["model"] in JURY and j["prompt"] == "none" and j["beam"] == 1:
+            votes.setdefault(j["wav"], []).append(j["text"])
+    rows = read_tsv("refs.tsv")
+    for r in rows:
+        if r["check"] not in ("CHECK", "auto", "drop"):
+            continue
+        texts = votes.get(r["wav"], []) + [r["large_v3"]]
+        best = max(texts, key=lambda t: sum(words(t) == words(u) for u in texts))
+        n = sum(words(best) == words(u) for u in texts)
+        r["ref"], r["check"] = (best, "auto") if n >= 3 else ("-", "drop")
+        print(f"{r['check']:5} {n}/{len(texts)} {r['heard'][:40]!r:44} -> {r['ref'][:50]!r}", file=sys.stderr)
+    write_tsv("refs.tsv", rows, ["wav", "run_id", "ts", "phrase", "check", "heard", "large_v3", "ref"])
 
 
 # ---------------------------------------------------------------- end of speech
@@ -372,7 +406,7 @@ def cmd_report(a):
     short = {r["wav"] for r in read_tsv("index.tsv") if float(r["dur"]) < 8}
     by = {}
     for j in map(json.loads, (BENCH / "results.jsonl").open()):
-        if j["wav"] in refs:
+        if j["wav"] in refs and refs[j["wav"]]["ref"] != "-":
             by.setdefault((j["model"], j["beam"], j["prompt"]), []).append(j)
 
     def wer(rows, keep=None):
@@ -422,8 +456,10 @@ def main():
                                        "distil-medium.en,distil-large-v3,large-v3-turbo")
     s.add_argument("--beams", default="1,5")
     s.add_argument("--prompts", default="none,current,ha")
+    s.add_argument("--max-p50", type=int, default=2500)
     s = sub.add_parser("stp"); s.add_argument("--uri", default="127.0.0.1:10301")
     s = sub.add_parser("eos"); s.add_argument("--model", default="small-int8"); s.add_argument("--beam", type=int, default=2)
+    sub.add_parser("resolve")
     sub.add_parser("report")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
