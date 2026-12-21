@@ -132,8 +132,7 @@ the Pi's. `tools/stt_pi.py` (bench dir `jarvis-node:/mnt/ai/apps/stt-bench-pi/`,
 | Speech-to-Phrase add-on 1.4.5 | host port 10301, trained from HA's exposed entities. Stopped after the bench |
 | Not in any pipeline | Jarvis still uses Whisper on jarvis-node |
 
-**WER is provisional**: SQU-14's `resolve` hadn't settled the 25 `CHECK` refs yet. Re-run
-`stt_pi.py report` and `intents` after it does. Latency doesn't depend on it.
+Scored against SQU-14's final refs (after `resolve`: 145 clips with a reference, 14 dropped).
 
 ### STT
 
@@ -143,21 +142,21 @@ short clips.
 
 | Host | Model | Beam | Prompt | Clips | WER % | WER < 8 s % | Hard WER % | STT p50 ms | p90 ms | max ms |
 |---|---|---|---|---|---|---|---|---|---|---|
-| jarvis-node | small-int8 | 1 | ha | 159 | 16.3 | 15.5 | 9.9 | 961 | 1123 | 18999 |
-| jarvis-node | small-int8 | 5 | ha | 159 | 18.4 | 11.0 | 21.1 | 1043 | 1252 | 15529 |
-| **Pi 5** | **fluid-speech-pro** | - | none | 159 | 33.0 | 17.1 | 50.0 | **415** | **959** | 1972 |
-| Pi 5 | kroko-streaming | - | none | 159 | 58.6 | 32.0 | 86.2 | 239 | 550 | 1136 |
-| Pi 5 | tiny.en | 1 | ha | 62 | 125.4 | 126.4 | 6.7 | 1572 | 60333 | 95977 |
-| Pi 5 | base.en | 1 | none | 40 | 34.5 | 34.5 | 26.7 | 5675 | 8687 | 13713 |
-| Pi 5 | small-int8 | 1 | none | 40 | 35.3 | 35.3 | 0.0 | 5253 | 6117 | 74336 |
-| Pi 5 | speech-to-phrase | - | none | 159 | 72.9 | 68.9 | 86.8 | 1558 | 7037 | 21751 |
+| jarvis-node | small-int8 | 1 | current (prod prompt) | 145 | 6.3 | 7.2 | 11.1 | 929 | 1074 | 1471 |
+| jarvis-node | small-int8 | 1 | ha | 145 | 8.3 | 8.4 | 9.7 | 958 | 1117 | 18999 |
+| **Pi 5** | **fluid-speech-pro** | - | none | 145 | 30.6 | 12.5 | 52.8 | **413** | **927** | 1972 |
+| Pi 5 | small-int8 | 1 | none | 36 | 24.2 | 24.2 | 0.0 | 5233 | 5980 | 74336 |
+| Pi 5 | base.en | 1 | none | 36 | 29.7 | 29.7 | 26.7 | 5675 | 8260 | 9365 |
+| Pi 5 | kroko-streaming | - | none | 145 | 58.6 | 28.2 | 89.6 | 239 | 550 | 1136 |
+| Pi 5 | speech-to-phrase | - | none | 145 | 70.5 | 66.3 | 86.1 | 1519 | 7037 | 21751 |
+| Pi 5 | tiny.en | 1 | ha | 55 | 141.7 | 140.2 | 6.7 | 1544 | 73754 | 95977 |
 
 - **Whisper on the Pi misses the target.** small-int8 and base.en take 5–6 s per command, and tiny.en with
   the `ha` prompt takes 1.6 s. With the prompt, 8 of 62 tiny.en clips (13 %) got stuck repeating the prompt's
   last sentence ("Good morning. Good morning. …") for 40–96 s. small-int8 without a prompt looped once too (74 s).
 - **Fluid Speech Pro is the only model that fits.** 0.42 s p50, 0.96 s p90, 2.5× faster than jarvis-node's
-  small-int8. On short clips its WER is close (17.1 vs 15.5 %), but on names and numbers it's much worse
-  (hard WER 50 vs 10 %): "TRON" → "Sean", "twenty percent" → "fifty percent", "Good night" → "Gene".
+  small-int8. On short clips its WER is 12.5 vs 7–8 %, and on names and numbers it's much worse
+  (hard WER 53 vs 10 %): "TRON" → "Sean", "twenty percent" → "fifty percent", "Good night" → "Gene".
   It takes no prompt, so the home's names can't be fed to it. Its overall WER is high because it transcribes
   the TV after the command; Whisper drops that.
 - Kroko streaming is faster still, but loses too much. Speech-to-Phrase is slower than FSP on the Pi and
@@ -166,20 +165,18 @@ short clips.
 ### What a mis-heard word costs (local intents)
 
 Ref and transcript through HA's built-in intent matcher (`stt_pi.py intents`, debug command, nothing runs).
-88 clips whose ref triggers a local action. *Missed* turns fall through to the Neural Core, which usually
+87 clips whose ref triggers a local action. *Missed* turns fall through to the Neural Core, which usually
 still gets them right (slower). *Wrong* turns run a different local action.
 
 | Host | Model | Prompt | Clips | Same action % | Wrong | Missed |
 |---|---|---|---|---|---|---|
-| jarvis-node | small-int8 b5 | ha | 88 | 93 | 2 | 4 |
-| jarvis-node | small-int8 b1 | ha | 88 | 92 | 2 | 5 |
-| **Pi 5** | **fluid-speech-pro** | none | 88 | **78** | 2 | 17 |
-| Pi 5 | small-int8 b1 | none | 29 | 83 | 2 | 3 |
-| Pi 5 | kroko-streaming | none | 88 | 62 | 2 | 31 |
-| Pi 5 | speech-to-phrase | none | 88 | 55 | 9 | 31 |
+| jarvis-node | small-int8 b1 / b5 | ha | 87 | 95 | 0 | 4 |
+| **Pi 5** | **fluid-speech-pro** | none | 87 | **80** | **0** | 17 |
+| Pi 5 | small-int8 b1 | none | 29 | 90 | 0 | 3 |
+| Pi 5 | kroko-streaming | none | 87 | 66 | 0 | 30 |
+| Pi 5 | speech-to-phrase | none | 87 | 56 | 7 | 31 |
 
-FSP's 19: **7** are TV bleed (command + TV dialogue; the Neural Core already ignores the TV part), **2** aren't
-real ("Goodnight" vs "Good night" hit two templates of the same routine), **~7** can be fixed with custom
+FSP's 17 misses: **7** are TV bleed (command + TV dialogue; the Neural Core already ignores the TV part), **~7** can be fixed with custom
 sentences ("turn on **a** table lamp" ×3; bare "Morning." / "Night." / "The night" ×4), **~3** are real
 mishears ("bloom", "Sean", "table van", "Gene").
 
@@ -222,15 +219,14 @@ when the node fetches it.
 - **Pi 4 / HA Green (4 GB):** FSP should still fit in RAM. Expect roughly 2–3× the Pi 5 latency, so about
   1 s p50 (estimate). If that's too slow, use HA Cloud STT (Nabu Casa, not measured: no subscription here).
   Speech-to-Phrase only if commands are all they need: it can't do Claude requests, and on these clips it ran
-  a different action 9 times in 88.
+  a different action 7 times in 87.
 - **2 GB boxes:** not supported with local STT; HA Cloud STT.
 
-**Homelab (Jarvis):** prompted small-int8 on jarvis-node is still the most accurate (92 vs 78 % same action)
+**Homelab (Jarvis):** prompted small-int8 on jarvis-node is still the most accurate (95 vs 80 % same action)
 at 1.0 s. Keep it until the custom sentences are tested. Switching Piper to lessac-medium saves 2–4 s per
 Claude reply today (Chris decides, since it changes the voice).
 
 **Still open:**
 
-- Re-run `report` / `intents` after SQU-14 settles its refs.
 - Live STT/TTS times with the Neural Core add-on running on the Pi (SQU-18 isn't built yet).
 - FSP on a Pi 4 or Green, if one turns up.
