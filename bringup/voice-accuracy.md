@@ -106,22 +106,71 @@ python3 tools/voice_score.py /tmp/runs.jsonl --since 2026-12-16T18:00   # any ti
 It prints both tables below. A stage ending in `?` (questions, LLM actions with no reported targets) gets a
 human check against the reply and the house. Stray runs that match no phrase count as false wakes.
 
-One row for each phrase. Stage = the first stage that went wrong: `ok`, `wake`, `eos` (cut off / never ended),
-`stt`, `intent` (right transcript, wrong or no action), `agent` (error / timeout / silent), `tts`.
+**Run 2026-12-20, 21:09–21:21 EST.** Chris ran one condition instead of A–D: **~2 m, TV on at medium volume**
+(harder than A/C, between B and D). It went well enough that the other conditions were not recorded. Scored with
+`voice_score.py`, then every row checked by hand against the reply, the Claude log and HA state. The script's
+`stt` flags on "50%" vs "fifty percent" and "What is" vs "What's" are wording only and count as ok here.
 
-| Cond | # | Heard | Reply / action | Stage | Total ms | Note |
+Stage = the first stage that went wrong. Outcome = what the user got.
+
+| # | Heard | Reply / action | Path | Stage | Outcome | Note |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| C1 | Turn on the Table Lamp. | Turned on the switch | local | ok | ✓ | |
+| C2 | Turn off the Table Lamp. | Turned off the switch | local | ok | ✓ | |
+| C3 | Turn on the Fan. | Turned on the switch | local | ok | ✓ | |
+| C4 | Well, turn off the fan. The light, creature behind me, … | On it. → fan off | Claude | eos | ✓ | TV speech kept the turn open and went into the transcript |
+| C5 | Turn off the Bedside Light. | Turned off the switch | local | ok | ✓ | |
+| C6 | Turn on the Bedside Light. | Turned on the switch | local | ok | ✓ | |
+| C7 | Set the lamp to 50%. | Brightness set | local | ok | ✓ | |
+| C8 | Make the lamp blue. | Done, the lamp is blue. | local | ok | ✓ | "Voice: the lamp" automation |
+| C9 | Make the lamp white. | Done, the lamp is white. | local | ok | ✓ | fixed in SQU-15 |
+| C10 | Add Milk to my Shopping List. | Added Milk | local | ok | ✓ | |
+| Q1 | What's the temperature in here? | unknown degrees | local | data | ✗ | node temperature `unknown`: fw is `sht4x` (v1), prototype has an AHT20 |
+| Q2 | What is the Humanity in the Bedroom? | can't, sensor reports unknown | Claude | stt | ✓ | Claude read through the mishear; same sensor problem as Q1 |
+| Q3 | Is the fan on? | No, off | local | ok | ✓ | |
+| Q4 | What time is it? | 9:15 PM | local | ok | ✓ | |
+| Q5 | What's on my shopping list? | empty | Claude | ok | ✓ | milk deleted 21:13, before Q5 |
+| Q6 | Which lights are on in the living room? | Exit Sign Exit Sign and Living Room Lamp | local | ok | ✓ | |
+| Q7 | What is the nozzle temperature on the foundry? | 26 °C, idle | Claude | ok | ✓ | |
+| Q8 | This is the Vacuum Dock. | not docked, out cleaning | Claude | stt | ✓ | correct, vacuum was cleaning; "No." = Chris answering its follow-up |
+| Q9 | How many days until Christmas? | four days | Claude | agent | ✗ | **wrong, it is 5.** jarvis-node is on UTC, so after 19:00 EST Claude thought it was Dec 21. Fixed, see below |
+| Q10 | What is the capital of Australia? | Canberra | Claude | ok | ✓ | |
+| H1 | Turn on TRON. | Turned on the switch | local | ok | ✓ | |
+| H2 | Turn off the Tree. If you were still able to hang in there … | Done, the tree is off. | Claude | eos | ✓ | TV in transcript, as C4 |
+| H3 | Turn off the Exit Sign. | Turned off the light | local | ok | ✓ | |
+| H4 | Turn on the Foundry Chamber Light. | Turned on the light | local | ok | ✓ | |
+| H5 | Set the Ring Light to 50%. | Brightness set | local | stt | ✗ | twenty → fifty |
+| H6 | — | — | — | wake | ✗ | no run |
+| H7 | Make the lamp top pink. | Done, hot pink | Claude | stt | ✓ | Claude read through the mishear |
+| H8 | Remind me to take the trash out tomorrow at 7.30 … | added for **Tuesday** 7:30 | Claude | agent | ✗ | same UTC bug; after the fix Claude moved it to Monday by itself |
+| H9 | Turn the Table Lamp on and the Fan off. | On it. → both done | Claude | ok | ✓ | checked in HA |
+| H10 | Good morning. | Done | local | eos | ✓ | first try "Good morning, Tampa Bay. …" (TV); the bridge refused it as TV, retry worked |
 
 ## Failure breakdown
 
-| Stage | A 1 m quiet | B 3 m quiet | C 1 m TV | D 3 m TV | Total |
-|---|---|---|---|---|---|
-| wake | | | | | |
-| eos | | | | | |
-| stt | | | | | |
-| intent | | | | | |
-| agent | | | | | |
-| tts | | | | | |
-| **ok** | | | | | |
-| stray runs (false wake) | | | | | |
+Run 2026-12-20, ~2 m with TV. 30 phrases, **25 right first time (83 %)**, 18 local, 11 Claude, 1 no run.
+
+| First stage wrong | Runs | User-visible failures | Phrases |
+|---|---|---|---|
+| wake | 1 | 1 | H6 |
+| eos (TV kept the turn open) | 3 | 0 | C4, H2, H10 (first try). Claude acted on the command part and ignored the rest |
+| stt | 4 | 1 | H5 (number). Q2, Q8, H7 recovered by Claude |
+| intent (local) | 0 | 0 | |
+| agent | 2 | 2 | Q9, H8: one cause (UTC date), fixed |
+| data (sensor) | 1 | 1 | Q1 (fw/prototype mismatch, not the voice path) |
+| tts | 0 | 0 | |
+| **ok** | 19 | | |
+| stray runs (false wake) | 0 | | "No." was a follow-up answer, "Good morning, Tampa Bay" was H10's first try |
+
+**Agent fix (2026-12-20):** the bridge now stamps every request with HA-local time
+(`[Local time: Sunday December 20 2026, 9:24 PM]`), not the system prompt, because a session resumes for 12 h.
+Retested through the pipeline: "What day is tomorrow?" → Monday, Christmas → five days.
+
+**What this says**
+- The largest bucket (agent) had one cause and is fixed. After it: 27/30.
+- The audio pattern that remains is TV bleed: end-of-speech doesn't trigger while the TV talks, and Whisper
+  transcribes the TV. Claude has absorbed it every time so far, but it adds 5–8 s and depends on the agent
+  guessing. → **SQU-14** (end-of-speech sensitivity, VAD, initial prompt), now with this TV audio to replay.
+- STT mishears are mostly harmless when Claude handles them; numbers (H5) are the exception, since local
+  intents take "50%" literally.
+- Not voice: Q1/Q2 fail because `fw/neural-node.yaml` targets the v1 SHT40 and the prototype has an AHT20.

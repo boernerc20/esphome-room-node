@@ -26,7 +26,9 @@ import threading
 import time
 import urllib.request
 import uuid
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 HOME = Path.home()
 CLAUDE_BIN = os.environ.get("CLAUDE_BIN", str(HOME / ".local/bin/claude"))
@@ -52,6 +54,8 @@ HASS_TOKEN = os.environ.get("HASS_TOKEN", "")
 SATELLITE = os.environ.get("SATELLITE", "assist_satellite.bedroom_node_assist_satellite")
 WEATHER_REFRESH_S = float(os.environ.get("WEATHER_REFRESH_S", "600"))
 FAKE_MODEL = "neural-core"
+# HA's time zone. jarvis-node runs on UTC, so without this every evening reply is a day ahead.
+HOME_TZ = {"tz": None}
 
 # What faster-whisper produces on silence or noise. A false wake that reaches
 # here must not turn into a Claude call.
@@ -92,6 +96,10 @@ def location_context():
     except Exception as e:
         log(f"HA /api/config failed: {e}")
         return ""
+    try:
+        HOME_TZ["tz"] = ZoneInfo(c.get("time_zone") or "UTC")
+    except Exception as e:
+        log(f"bad time zone {c.get('time_zone')!r}: {e}")
     lat, lon = round(c.get("latitude", 0), 4), round(c.get("longitude", 0), 4)
     units = "imperial (Fahrenheit, miles)" if c.get("unit_system", {}).get("temperature") == "°F" else "metric"
     ctx = (f"The household is at latitude {lat}, longitude {lon} ({c.get('location_name')}), "
@@ -284,7 +292,9 @@ class Job:
         self.announced = None
 
     def run(self):
-        res = SESSION.ask(WEATHER.attach(self.text), SYSTEM["prompt"])
+        # Stamped on every request, not in the system prompt: a session resumes for hours.
+        now = datetime.now(HOME_TZ["tz"]).strftime("%A %B %-d %Y, %-I:%M %p")
+        res = SESSION.ask(f"[Local time: {now}]\n{WEATHER.attach(self.text)}", SYSTEM["prompt"])
         if res.get("is_error"):
             answer = "Sorry, that took too long." if res.get("result") == "timeout" \
                 else "Sorry, I couldn't get an answer."
