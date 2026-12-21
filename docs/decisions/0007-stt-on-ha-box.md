@@ -1,6 +1,6 @@
 # 0007 — Speech-to-text on the HA box: Fluid Speech Pro, not Whisper (2026-12-21)
 
-**Decision (proposed, Chris to confirm).** A customer's HA box runs STT and TTS itself, with the official
+**Decision (Chris, 2026-12-21).** A customer's HA box runs STT and TTS itself, with the official
 add-ons. STT is the Whisper add-on with its defaults, which on English loads **Fluid Speech Pro** (a parakeet
 fine-tune on sherpa-onnx). TTS is Piper with `en_US-lessac-medium`. This closes the "STT on the HA box" open
 item in decision 0006: everything can live on the HA box, on a 4 GB+ box.

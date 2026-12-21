@@ -205,7 +205,7 @@ when the node fetches it.
 
 ### Recommendation
 
-**Customer default (HA box does everything, decision 0007):**
+**Customer default (HA box does everything, decision 0007, accepted 2026-12-21):**
 
 - STT: Whisper add-on with its defaults (`model: auto` → Fluid Speech Pro). No prompt, beam 0.
 - TTS: Piper `en_US-lessac-medium` (not `-high`).
@@ -223,8 +223,12 @@ when the node fetches it.
 - **2 GB boxes:** not supported with local STT; HA Cloud STT.
 
 **Homelab (Jarvis):** prompted small-int8 on jarvis-node is still the most accurate (95 vs 80 % same action)
-at 1.0 s. Keep it until the custom sentences are tested. Switching Piper to lessac-medium saves 2–4 s per
-Claude reply today (Chris decides, since it changes the voice).
+at 1.0 s, so Jarvis stays on it. Done 2026-12-21 (Chris):
+
+- Jarvis TTS switched to `en_US-lessac-medium`.
+- Speech-to-Phrase add-on uninstalled.
+- Pi Whisper (FSP) added as `stt.faster_whisper` with a test pipeline **Jarvis (Pi STT)**, identical to Jarvis except
+  for STT. Try it by setting `select.bedroom_node_assistant` to it; set it back to `Jarvis` to return.
 
 **Still open:**
 
