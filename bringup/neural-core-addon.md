@@ -67,6 +67,11 @@ Strict local matching (`conversation/agent/homeassistant/debug`) misses all of t
   Commands with misheard names ("turn on Sean") are untested. The fix for known mishears is an entity alias in HA.
 - After an update or restart the add-on refuses connections for a few seconds (weather lookup before the port opens).
 
+**0.1.3 (same day): secrets leave the options.** HA returns an add-on's options in plain text to any tool that
+can read its details, and that printed the OAuth token in a Claude Code session. At start the add-on now moves
+pasted secrets to `/data/secrets` (600) and clears the options; they are excluded from HA backups. Checked on the
+Pi: no token in the add-on's details, and Claude still answers after a restart.
+
 ## Still to do
 
 - Voice run with Chris on the bedroom node set to "Jarvis (all on Pi)": live STT p50/p90 and Piper time
