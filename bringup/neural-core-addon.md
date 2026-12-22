@@ -76,11 +76,21 @@ Pi: no token in the add-on's details, and Claude still answers after a restart.
 got a usable answer: STT 1.07-1.16 s, local commands 0.03 s, Claude 1.0-2.7 s, one device command through Claude 3.1 s ("the
 Troller" taken as TRON), the web question "On it." then spoken after 12.3 s. The node was then set to "Jarvis (all on Pi)".
 
+**Voice test on the Pi, 2026-12-21, 23:36** ("Jarvis (all on Pi)", bedroom node, 7 turns, no errors).
+
+| | Result |
+|---|---|
+| Heard right | 6 of 7. "Turn off TRON" probably became "Turn up Tron"; Claude asked instead of guessing, and "Yes" turned it off |
+| STT, end of speech to text | median 0.42 s, max 0.57 s (jarvis-node, same phrases, 13 minutes earlier: 1.10 s) |
+| Local commands | 0.03 s |
+| Claude, HA device | 3.1-3.5 s |
+| Web question | "On it.", answer after 13.5 s, announced on the bedroom node |
+
+Piper lessac-medium, uncached, 5 runs, median: 19 characters 275 ms idle, 280 ms with Claude requests running (max 606);
+66 characters 584 / 600 ms (max 1010). This closes the 0007 open item on live times.
+
 ## Still to do
 
-- Voice run with Chris on the bedroom node set to "Jarvis (all on Pi)": live STT p50/p90 and Piper time
-  with the add-on running (0007 open item).
 - Cutover: Jarvis pipeline agent → `conversation.neural_core_add_on`, SQU-12 phrase set ≥ 83 % right first
   time, p50 ≤ 6 s. jarvis-node bridge stays as rollback for 2 weeks.
-- Late answers: the announce on the satellite that asked has not been heard yet.
 - STT names: no aliases (Chris). Boosting tested and rejected (`stt-ab.md`), next step open. Then move the add-on repo URL to `main` after merge.

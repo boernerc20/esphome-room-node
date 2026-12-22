@@ -29,7 +29,9 @@ about 3 in 87 are real mishears; it never ran a wrong local action. Whisper on t
 | A second box for STT (jarvis-node today) | What 0006 set out to avoid |
 | HA Cloud STT as the default | A subscription per customer; kept as the fallback for slow boxes. Not measured |
 
-**Open.** Live times with the Neural Core add-on running (SQU-18).
-Pi 4 / HA Green latency. The custom sentences for FSP ship with the SQU-18 add-on.
+**Live times** with the Neural Core add-on running (SQU-18, 7 voice turns): STT median 0.42 s, max 0.57 s
+([`bringup/neural-core-addon.md`](../../bringup/neural-core-addon.md)).
+
+**Open.** Pi 4 / HA Green latency. The custom sentences for FSP ship with the SQU-18 add-on.
 
 **Hardware impact.** None.
