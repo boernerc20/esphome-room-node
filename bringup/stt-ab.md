@@ -119,6 +119,9 @@ Tree, Fan, TRON, Exit Sign, Ring Light, Foundry Chamber Light, Workstation."
 (adds Lamp, Tree, Foundry Chamber Light; same length class, no loops in 159 clips). For customer installs,
 see SQU-19 below.
 
+**Applied 2026-12-21:** `wyoming-whisper.service` on jarvis-node now uses the `short` prompt (backup
+`wyoming-whisper.service.bak-squ14`). Checked live over Wyoming: C1, H1, H2, H4 clips transcribe exactly.
+
 ## SQU-19: STT on the HA box (Pi 5)
 
 Can a customer with no second box run speech-to-text on the HA box itself? Same 159 clips and refs, replayed
