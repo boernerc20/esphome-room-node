@@ -105,7 +105,7 @@ Tree, Fan, TRON, Exit Sign, Ring Light, Foundry Chamber Light, Workstation."
   "turn on" on C1.
 
 **End of speech**
-- The replay matches HA: with `default` it ends at the clip end (within 0.1 s or just after) on 158/159.
+- The replay matches HA: with `default` it ends at the clip end or within 0.1 s of it on 136/159, within 0.4 s on 154/159.
 - `aggressive` would answer 0.45 s sooner (median), but it cuts words off in 11/159 clips (7 %): not worth it.
 - `relaxed` only adds 0.55 s of waiting. **Keep `default`.**
 - TV bleed: once a command starts, HA only counts silence while the VAD's speech probability is ≤ 0.5. TV
