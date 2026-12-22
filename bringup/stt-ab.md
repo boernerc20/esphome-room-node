@@ -118,3 +118,119 @@ Tree, Fan, TRON, Exit Sign, Ring Light, Foundry Chamber Light, Workstation."
 **Decision:** keep small-int8 / beam 2 / VAD filter / `default` / 0.85. Only change: the prompt → `short`
 (adds Lamp, Tree, Foundry Chamber Light; same length class, no loops in 159 clips). For customer installs,
 see SQU-19 below.
+
+## SQU-19: STT on the HA box (Pi 5)
+
+Can a customer with no second box run speech-to-text on the HA box itself? Same 159 clips and refs, replayed
+from jarvis-node over Wyoming into the official add-ons on the HA Pi 5 (8 GB, SD card, HA OS), so latency is
+the Pi's. `tools/stt_pi.py` (bench dir `jarvis-node:/mnt/ai/apps/stt-bench-pi/`, which links SQU-14's
+`wav/`, `index.tsv`, `refs.tsv`, `prompt.txt`), `tools/tts_pi.py` for Piper. Run 2026-12-21.
+
+| What | Setting |
+|---|---|
+| Whisper add-on 3.10.0 | host port 10300. `model: auto` on English = **Fluid Speech Pro** (`rhasspy/fluid-speech-pro-onnx-int8`, a parakeet fine-tune, sherpa-onnx). Takes no initial prompt |
+| Speech-to-Phrase add-on 1.4.5 | host port 10301, trained from HA's exposed entities. Stopped after the bench |
+| Not in any pipeline | Jarvis still uses Whisper on jarvis-node |
+
+Scored against SQU-14's final refs (after `resolve`: 145 clips with a reference, 14 dropped).
+
+### STT
+
+ms = end of audio → transcript (HA streams audio while the user speaks, so this is the wait). Clips = 40 for
+the Whisper rows on the Pi: they were too slow to run the whole set, so they got a 40-clip latency sample of
+short clips.
+
+| Host | Model | Beam | Prompt | Clips | WER % | WER < 8 s % | Hard WER % | STT p50 ms | p90 ms | max ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| jarvis-node | small-int8 | 2 | current (live) | 145 | 6.7 | 7.6 | 6.2 | 913 | 1069 | 1288 |
+| jarvis-node | small-int8 | 1 | ha | 145 | 8.3 | 8.4 | 9.7 | 958 | 1117 | 18999 |
+| **Pi 5** | **fluid-speech-pro** | - | none | 145 | 30.6 | 12.5 | 52.8 | **413** | **927** | 1972 |
+| Pi 5 | small-int8 | 1 | none | 36 | 24.2 | 24.2 | 0.0 | 5233 | 5980 | 74336 |
+| Pi 5 | base.en | 1 | none | 36 | 29.7 | 29.7 | 26.7 | 5675 | 8260 | 9365 |
+| Pi 5 | kroko-streaming | - | none | 145 | 58.6 | 28.2 | 89.6 | 239 | 550 | 1136 |
+| Pi 5 | speech-to-phrase | - | none | 145 | 70.5 | 66.3 | 86.1 | 1519 | 7037 | 21751 |
+| Pi 5 | tiny.en | 1 | ha | 55 | 141.7 | 140.2 | 6.7 | 1544 | 73754 | 95977 |
+
+- **Whisper on the Pi misses the target.** small-int8 and base.en take 5–6 s per command, and tiny.en with
+  the `ha` prompt takes 1.6 s. With the prompt, 8 of 62 tiny.en clips (13 %) got stuck repeating the prompt's
+  last sentence ("Good morning. Good morning. …") for 40–96 s. small-int8 without a prompt looped once too (74 s).
+- **Fluid Speech Pro is the only model that fits.** 0.42 s p50, 0.96 s p90, 2.5× faster than jarvis-node's
+  small-int8. On short clips its WER is 12.5 vs 7–8 %, and on names and numbers it's much worse
+  (hard WER 53 vs 10 %): "TRON" → "Sean", "twenty percent" → "fifty percent", "Good night" → "Gene".
+  It takes no prompt, so the home's names can't be fed to it. Its overall WER is high because it transcribes
+  the TV after the command; Whisper drops that.
+- Kroko streaming is faster still, but loses too much. Speech-to-Phrase is slower than FSP on the Pi and
+  only knows the sentences it was trained on.
+
+### What a mis-heard word costs (local intents)
+
+Ref and transcript through HA's built-in intent matcher (`stt_pi.py intents`, debug command, nothing runs).
+87 clips whose ref triggers a local action. *Missed* turns fall through to the Neural Core, which usually
+still gets them right (slower). *Wrong* turns run a different local action.
+
+| Host | Model | Prompt | Clips | Same action % | Wrong | Missed |
+|---|---|---|---|---|---|---|
+| jarvis-node | small-int8 b1 / b5 | ha | 87 | 95 | 0 | 4 |
+| **Pi 5** | **fluid-speech-pro** | none | 87 | **80** | **0** | 17 |
+| Pi 5 | small-int8 b1 | none | 29 | 90 | 0 | 3 |
+| Pi 5 | kroko-streaming | none | 87 | 66 | 0 | 30 |
+| Pi 5 | speech-to-phrase | none | 87 | 56 | 7 | 31 |
+
+FSP's 17 misses: **7** are TV bleed (command + TV dialogue; the Neural Core already ignores the TV part), **~7** can be fixed with custom
+sentences ("turn on **a** table lamp" ×3; bare "Morning." / "Night." / "The night" ×4), **~3** are real
+mishears ("bloom", "Sean", "table van", "Gene").
+
+### TTS (Piper add-on, already on the Pi)
+
+Uncached synthesis through HA's TTS API (`tts_pi.py`, 5 runs each). The first byte arrives with the whole
+file, so the speaker can't start before the sentence is fully synthesised.
+
+| Voice | 19 chars ("Turned on the lamp.") | 64 chars | 117 chars |
+|---|---|---|---|
+| en_US-lessac-high (**Jarvis today**) | 730 ms | 2495 ms | 4607 ms |
+| en_US-lessac-medium | 211 ms | 489 ms | 730 ms |
+
+lessac-high is 5–6× slower and costs about 2–4 s on every Claude reply. The live pipeline already pays this
+today: the runlog's `tts` stage reads ~1 ms because HA only hands out the URL there, and the synthesis happens
+when the node fetches it.
+
+### Memory (Pi 5, add-on stats)
+
+| | RAM |
+|---|---|
+| Whisper add-on with FSP loaded | 1.15 GB |
+| Piper | 0.50 GB |
+| Claude Code CLI, per turn (spawned per request, ~4 s; measured on jarvis-node) | ~0.16 GB peak |
+| HA box before the bench | 2.2 GB used of 7.9 GB |
+
+### Recommendation
+
+**Customer default (HA box does everything, decision 0007, accepted 2026-12-21):**
+
+- STT: Whisper add-on with its defaults (`model: auto` → Fluid Speech Pro). No prompt, beam 0.
+- TTS: Piper `en_US-lessac-medium` (not `-high`).
+- Custom sentences for FSP's habits: "a" in place of "the", and bare "morning" / "night" for the routines.
+  Ship them with the Neural Core add-on (SQU-18).
+- Budget about 2 GB RAM for STT + TTS + Neural Core, so a 4 GB box or larger.
+
+**Slower boxes (fallback):** not measured, no hardware here.
+
+- **N100 / x86 mini PC:** faster than a Pi 5 per core, so same default.
+- **Pi 4 / HA Green (4 GB):** FSP should still fit in RAM. Expect roughly 2–3× the Pi 5 latency, so about
+  1 s p50 (estimate). If that's too slow, use HA Cloud STT (Nabu Casa, not measured: no subscription here).
+  Speech-to-Phrase only if commands are all they need: it can't do Claude requests, and on these clips it ran
+  a different action 7 times in 87.
+- **2 GB boxes:** not supported with local STT; HA Cloud STT.
+
+**Homelab (Jarvis):** prompted small-int8 on jarvis-node is still the most accurate (95 vs 80 % same action)
+at 1.0 s, so Jarvis stays on it. Done 2026-12-21 (Chris):
+
+- Jarvis TTS switched to `en_US-lessac-medium`.
+- Speech-to-Phrase add-on uninstalled.
+- Pi Whisper (FSP) added as `stt.faster_whisper` with a test pipeline **Jarvis (Pi STT)**, identical to Jarvis except
+  for STT. Try it by setting `select.bedroom_node_assistant` to it; set it back to `Jarvis` to return.
+
+**Still open:**
+
+- Live STT/TTS times with the Neural Core add-on running on the Pi (SQU-18 isn't built yet).
+- FSP on a Pi 4 or Green, if one turns up.
