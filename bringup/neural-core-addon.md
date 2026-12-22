@@ -1,0 +1,65 @@
+# Neural Core add-on on the HA Pi 5 (SQU-18)
+
+Add-on: [`core/addon/neural_core/`](../core/addon/neural_core/), decision
+[0006](../docs/decisions/0006-neural-core-ha-addon.md). Installed 2026-12-21 on the HA Pi 5 (HAOS 18.5,
+Supervisor 2026.12.4, Core 2026.12.3) from the SQU-18 branch: repository
+`https://github.com/boernerc20/esphome-room-node#boernerc20/squ-18-neural-core-as-a-home-assistant-add-on`,
+slug `6612f9fe_neural_core`, hostname `6612f9fe-neural-core`.
+
+## HA side (test setup, live pipeline untouched)
+
+| What | Value |
+|---|---|
+| Ollama entry | `http://6612f9fe-neural-core:8651` (HA Core reaches the add-on by hostname; port 8651 not published) |
+| Conversation agent | "Neural Core (add-on)" → `conversation.neural_core_add_on`, model `neural-core`, no AI tools, max history 2, prompt `device_id: {{ llm_context.device_id }}` |
+| Pipeline | "Jarvis (all on Pi)" `01madx93pyknyhr31frzs889e5`: Pi Whisper add-on (FSP), add-on agent, Piper lessac-medium, prefer local intents |
+| Token | jarvis-node's `CLAUDE_CODE_OAUTH_TOKEN`, copied into the add-on options over HA's websocket (`supervisor/api`) |
+
+## Open questions from 0006, answered
+
+- **Supervisor token and HA MCP: works.** `http://supervisor/core/api/mcp` with `SUPERVISOR_TOKEN`
+  answers device questions with the right values (bedroom humidity 28 % = `sensor.bedroom_node_jarvis_room_node_humidity`).
+  No long-lived token needed; `ha_mcp_token` stays as an escape hatch.
+- **Claude Code on Alpine/musl: works.** Native installer 2.1.353 with `bash curl libgcc libstdc++`,
+  image 411 MB (amd64 local build), built on the Pi by the Supervisor.
+- **Per-room announce.** HA renders the agent prompt with `llm_context.device_id`, so the bridge learns the
+  device, looks up its `assist_satellite` and area with one template call (cached), announces late answers
+  there and tells Claude the room ("What's the humidity in here?" → bedroom). The `SATELLITE` option is only
+  a fallback now.
+
+## Measured (2026-12-21, text through "Jarvis (all on Pi)" as the bedroom satellite, `pipe_text.py`)
+
+Q1–Q10 of the SQU-12 set, twice each. All local ones stayed local; all Claude ones were answered right
+and directly (no "On it.").
+
+| | n | p50 | max |
+|---|---|---|---|
+| Local intents (Q1, Q3, Q4, Q6) | 8 | 7 ms | 17 ms |
+| Claude, general (Q9, Q10) | 4 | 1.5 s | 1.5 s |
+| Claude via HA MCP (Q2, Q5, Q7, Q8) | 8 | 2.4 s | 3.8 s |
+
+For comparison, jarvis-node's bridge on real traffic 2026-12-19..22: direct p50 2.6 s (different mix).
+
+**Resources.** Add-on idle 18–50 MB. Each request starts one `claude` process: peak RSS 153–156 MB,
+0.41–0.50 CPU-s (logged per request as `claude_rss_mb` / `claude_cpu_s`). Peak for the whole add-on is
+about 0.2 GB. The box today: Core 1.0 GB, Whisper/FSP 0.9–1.15 GB, Piper 0.5 GB, Matter 0.2 GB, others
+0.2 GB, so about 3.3 GB of 8 GB with a request running. Fits a 4 GB box.
+
+## FSP habits (SQU-19 carry-over), first look
+
+Strict local matching (`conversation/agent/homeassistant/debug`) misses all of these, so they reach Claude:
+
+| Sentence | Claude's answer | |
+|---|---|---|
+| "Is a table lamp on?" | the table lamp is on | right, 2.9 s instead of ~10 ms |
+| "Is the table van on?" | guessed the fan | **wrong** |
+| "Is Sean on?" (TRON) | guessed the fan | **wrong** |
+| "morning" / "night" | not tried (routines execute) | "Good Night" matches its sentence trigger; bare words don't |
+
+## Still to do
+
+- Voice run with Chris on the bedroom node set to "Jarvis (all on Pi)": live STT p50/p90 and Piper time
+  with the add-on running (0007 open item).
+- Cutover: Jarvis pipeline agent → `conversation.neural_core_add_on`, SQU-12 phrase set ≥ 83 % right first
+  time, p50 ≤ 6 s. jarvis-node bridge stays as rollback for 2 weeks.
+- FSP fixes (see above), then move the add-on repo URL to `main` after merge.
