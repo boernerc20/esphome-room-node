@@ -31,7 +31,8 @@ TARGETS = {
 
 
 def phrases():
-    rows = re.findall(r"^\| ([CQH]\d+) \| ([^|]+?) \|", DOC.read_text(), re.M)
+    text = DOC.read_text().split("## Phrases", 1)[1].split("\n## ", 1)[0]  # not the Results table
+    rows = re.findall(r"^\| ([CQH]\d+) \| ([^|]+?) \|", text, re.M)
     assert len(rows) == 30, f"expected 30 phrases in {DOC}, found {len(rows)}"
     return rows
 
