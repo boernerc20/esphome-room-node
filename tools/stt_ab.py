@@ -199,7 +199,9 @@ def clips(need_ref=False):
 
 def prompts():
     p = BENCH / "prompt.txt"
-    return {"none": "", "current": CURRENT_PROMPT, "ha": p.read_text().strip() if p.exists() else None}
+    out = {"none": "", "current": CURRENT_PROMPT, "ha": p.read_text().strip() if p.exists() else None}
+    out.update({f.stem[7:]: f.read_text().strip() for f in BENCH.glob("prompt-*.txt")})  # prompt-<name>.txt
+    return out
 
 
 def cmd_refs(a):
