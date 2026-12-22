@@ -14,7 +14,7 @@ COPY neural_bridge.py run.sh /
 RUN chmod a+x /run.sh
 
 LABEL \
-    io.hass.version="0.1.2" \
+    io.hass.version="0.1.3" \
     io.hass.type="app" \
     io.hass.arch="aarch64|amd64"
 

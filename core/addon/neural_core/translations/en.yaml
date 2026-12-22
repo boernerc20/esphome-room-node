@@ -1,10 +1,10 @@
 configuration:
   claude_oauth_token:
     name: Claude OAuth token
-    description: From `claude setup-token` (Claude subscription). Leave empty to use an API key.
+    description: From `claude setup-token` (Claude subscription). Moved to private storage at the next start, so this field then goes empty. Paste a new one to replace it.
   anthropic_api_key:
     name: Anthropic API key
-    description: Used when no OAuth token is set. Billed per request.
+    description: Alternative to the OAuth token, billed per request. Also moved to private storage at start.
   model:
     name: Model
     description: Claude model ID. claude-opus-5-5 was the fastest in testing.

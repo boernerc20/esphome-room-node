@@ -15,6 +15,10 @@ Neural Node ─ wake word, audio ─► Assist pipeline (STT → local intents f
    - `claude_oauth_token`: run `claude setup-token` on any computer signed in to a Claude
      subscription and paste the token.
    - `anthropic_api_key`: an API key from console.anthropic.com, billed per request.
+
+   When the add-on starts, it moves the secret to its private storage and empties the field. An empty
+   field is normal. To replace it, paste the new one and restart. Pasting an API key replaces a token,
+   and the other way round. Secrets are left out of backups, so paste them again after a restore.
 2. **HA's MCP server.** Settings → Devices & services → Add integration → **Model Context Protocol
    Server**, LLM API **Assist**. Claude gets the same intents and exposed entities that voice
    commands already reach, and nothing more.
