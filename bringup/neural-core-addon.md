@@ -89,8 +89,12 @@ Troller" taken as TRON), the web question "On it." then spoken after 12.3 s. The
 Piper lessac-medium, uncached, 5 runs, median: 19 characters 275 ms idle, 280 ms with Claude requests running (max 606);
 66 characters 584 / 600 ms (max 1010). This closes the 0007 open item on live times.
 
+**Cutover 2026-12-22, 00:20.** The live "Jarvis" pipeline's agent is now `conversation.neural_core_add_on`; STT stays on
+jarvis-node. Four read-only questions as text all right: Claude 1.6-2.8 s, local 16 ms. **Rollback:** set the Jarvis
+pipeline's conversation agent to `conversation.neural_core`. Keep the jarvis-node bridge running until 2027-01-05.
+
 ## Still to do
 
-- Cutover: Jarvis pipeline agent → `conversation.neural_core_add_on`, SQU-12 phrase set ≥ 83 % right first
-  time, p50 ≤ 6 s. jarvis-node bridge stays as rollback for 2 weeks.
-- STT names: no aliases (Chris). Boosting tested and rejected (`stt-ab.md`), next step open. Then move the add-on repo URL to `main` after merge.
+- SQU-12 phrase set by voice: >= 83 % right first time, p50 <= 6 s through Claude.
+- After merge: move the add-on repo URL to `main`.
+- Speech recognition accuracy on the Pi: SQU-21.
