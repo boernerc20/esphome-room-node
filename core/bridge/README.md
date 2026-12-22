@@ -1,5 +1,8 @@
 # Neural Core bridge (SQU-16)
 
+> The bridge code now lives in the HA add-on, [`core/addon/neural_core/`](../addon/neural_core/) (SQU-18).
+> This folder keeps the jarvis-node service, its env file and the test tools.
+
 Homelab prototype: anything HA's local intents don't match goes to headless Claude Code
 (subscription OAuth) on jarvis-node. **Not for a sold node**, because it can't ship a claude.ai login.
 
@@ -45,12 +48,12 @@ Cost: about 0.5 s more per request for the MCP connection. Colour changes take ~
 
 | Path | What |
 |---|---|
-| `~/neural-core/neural_bridge.py` | copy of `neural_bridge.py` |
+| `~/neural-core/neural_bridge.py` | copy of [`../addon/neural_core/neural_bridge.py`](../addon/neural_core/neural_bridge.py) (one source for both) |
 | `~/.config/systemd/user/neural-bridge.service` | copy of `neural-bridge.service` (user unit, linger on) |
 | `~/.config/neural-core/claude.env` | `CLAUDE_CODE_OAUTH_TOKEN` (600, from `claude setup-token`) |
 | `~/.config/neural-core/bridge.env` | `HASS_URL`, `HASS_TOKEN`, `SATELLITE`, `MODEL` (600), see `bridge.env.example` |
 
-Deploy: `scp neural_bridge.py jarvis-node:neural-core/ && ssh jarvis-node systemctl --user restart neural-bridge`.
+Deploy: `scp ../addon/neural_core/neural_bridge.py jarvis-node:neural-core/ && ssh jarvis-node systemctl --user restart neural-bridge`.
 Logs: `journalctl --user -u neural-bridge -f`.
 
 ## HA side

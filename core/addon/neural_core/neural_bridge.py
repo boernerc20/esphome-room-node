@@ -16,11 +16,16 @@ Per request:
 
 One long-lived Claude session for the household, kept in STATE_FILE and
 rotated after SESSION_IDLE_H hours of no use. Stdlib only.
+
+Runs two ways: as a systemd user service on jarvis-node (homelab, SQU-16),
+and as the Neural Core HA add-on (SQU-18), where DATA_DIR=/data and HA is
+reached through the Supervisor proxy with SUPERVISOR_TOKEN.
 """
 import http.server
 import json
 import os
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -31,16 +36,17 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 HOME = Path.home()
-CLAUDE_BIN = os.environ.get("CLAUDE_BIN", str(HOME / ".local/bin/claude"))
-WORK_DIR = Path(os.environ.get("WORK_DIR", HOME / "neural-core/work"))
-STATE_FILE = Path(os.environ.get("STATE_FILE", HOME / "neural-core/session.json"))
-RUNLOG = Path(os.environ.get("RUNLOG", HOME / "neural-core/runs.jsonl"))
+DATA_DIR = Path(os.environ.get("DATA_DIR", HOME / "neural-core"))
+CLAUDE_BIN = os.environ.get("CLAUDE_BIN") or shutil.which("claude") or str(HOME / ".local/bin/claude")
+WORK_DIR = Path(os.environ.get("WORK_DIR", DATA_DIR / "work"))
+STATE_FILE = Path(os.environ.get("STATE_FILE", DATA_DIR / "session.json"))
+RUNLOG = Path(os.environ.get("RUNLOG", DATA_DIR / "runs.jsonl"))
 PORT = int(os.environ.get("PORT", "8651"))
 MODEL = os.environ.get("MODEL", "claude-opus-5-5")
 TOOLS = os.environ.get("TOOLS", "WebSearch,WebFetch")
 # HA's own MCP server (mcp_server integration, "Assist" API): the same intents and
 # voice-exposed entities as local intents, so Claude can't reach more than voice already can.
-MCP_FILE = Path(os.environ.get("MCP_FILE", HOME / "neural-core/ha-mcp.json"))
+MCP_FILE = Path(os.environ.get("MCP_FILE", DATA_DIR / "ha-mcp.json"))
 ACK_DEADLINE_S = float(os.environ.get("ACK_DEADLINE_S", "4"))
 ACK_TEXT = os.environ.get("ACK_TEXT", "On it.")
 EMPTY_TEXT = "Sorry, I didn't get an answer."
@@ -49,9 +55,18 @@ EMPTY_TEXT = "Sorry, I didn't get an answer."
 ANNOUNCE_RETRY_S = (0, 3, 8)
 CLAUDE_TIMEOUT_S = float(os.environ.get("CLAUDE_TIMEOUT_S", "90"))
 SESSION_IDLE_H = float(os.environ.get("SESSION_IDLE_H", "12"))
-HASS_URL = os.environ.get("HASS_URL", "").rstrip("/")
-HASS_TOKEN = os.environ.get("HASS_TOKEN", "")
+# In the add-on, HA is the Supervisor's proxy and the token is SUPERVISOR_TOKEN.
+SUPERVISOR_TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
+HASS_URL = (os.environ.get("HASS_URL") or ("http://supervisor/core" if SUPERVISOR_TOKEN else "")).rstrip("/")
+HASS_TOKEN = os.environ.get("HASS_TOKEN") or SUPERVISOR_TOKEN
+# Separate so MCP can go straight to Core with a long-lived token if the proxy won't carry it.
+MCP_URL = os.environ.get("MCP_URL") or (f"{HASS_URL}/api/mcp" if HASS_URL else "")
+MCP_TOKEN = os.environ.get("MCP_TOKEN") or HASS_TOKEN
+# Fallback announce target when a request carries no device (see DEVICE_RE).
 SATELLITE = os.environ.get("SATELLITE", "assist_satellite.bedroom_node_assist_satellite")
+# The Neural Core conversation agent's prompt in HA is "device_id: {{ llm_context.device_id }}",
+# so each request names the satellite device that heard it.
+DEVICE_RE = re.compile(r"device_id:\s*([0-9a-f]{32})")
 WEATHER_REFRESH_S = float(os.environ.get("WEATHER_REFRESH_S", "600"))
 FAKE_MODEL = "neural-core"
 # HA's time zone. jarvis-node runs on UTC, so without this every evening reply is a day ahead.
@@ -78,13 +93,35 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def ha_request(method, path, body=None, timeout=10):
+def ha_request(method, path, body=None, timeout=10, raw=False):
     req = urllib.request.Request(
         f"{HASS_URL}{path}", method=method,
         data=json.dumps(body).encode() if body is not None else None,
         headers={"Authorization": f"Bearer {HASS_TOKEN}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read() or b"null")
+        data = resp.read()
+        return data.decode() if raw else json.loads(data or b"null")
+
+
+ROOMS = {}
+
+
+def room_of(device_id):
+    """(assist_satellite entity, area name) of the device that heard the request, cached.
+    ("", "") if unknown, so the caller falls back to SATELLITE."""
+    if not (device_id and HASS_URL):
+        return "", ""
+    if device_id not in ROOMS:
+        tpl = (f"{{% set d = '{device_id}' %}}"
+               "{{ device_entities(d) | select('match', 'assist_satellite\\\\.') | first | default('') }}"
+               "|{{ area_name(d) or '' }}")
+        try:
+            sat, _, area = ha_request("POST", "/api/template", {"template": tpl}, raw=True).partition("|")
+        except Exception as e:
+            log(f"room lookup for {device_id} failed: {e}")
+            return "", ""
+        ROOMS[device_id] = (sat.strip(), area.strip())
+    return ROOMS[device_id]
 
 
 def location_context():
@@ -173,20 +210,21 @@ WEATHER = Weather()
 ANNOUNCE_LOCK = threading.Lock()
 
 
-def announce(text):
+def announce(text, satellite=None):
     """Blocks until the satellite has finished speaking. Returns False if it never spoke.
 
     HA refuses an announce while the satellite is busy (another announce, or a
     pipeline run) with an empty HTTP 500, so announces go one at a time and a
     refused one is retried."""
-    if not (HASS_URL and SATELLITE and text):
+    satellite = satellite or SATELLITE
+    if not (HASS_URL and satellite and text):
         return False
     with ANNOUNCE_LOCK:
         for delay in ANNOUNCE_RETRY_S:
             time.sleep(delay)
             try:
                 ha_request("POST", "/api/services/assist_satellite/announce",
-                           {"entity_id": SATELLITE, "message": text, "preannounce": False}, timeout=60)
+                           {"entity_id": satellite, "message": text, "preannounce": False}, timeout=60)
                 return True
             except Exception as e:
                 log(f"announce failed: {e}")
@@ -278,9 +316,10 @@ SYSTEM = {"prompt": SYSTEM_PROMPT.format(location="")}
 
 
 class Job:
-    def __init__(self, text):
+    def __init__(self, text, device_id=""):
         self.id = uuid.uuid4().hex[:8]
         self.text = text
+        self.satellite, self.area = room_of(device_id)
         self.t0 = time.monotonic()
         self.done = threading.Event()
         self.lock = threading.Lock()
@@ -294,7 +333,9 @@ class Job:
     def run(self):
         # Stamped on every request, not in the system prompt: a session resumes for hours.
         now = datetime.now(HOME_TZ["tz"]).strftime("%A %B %-d %Y, %-I:%M %p")
-        res = SESSION.ask(f"[Local time: {now}]\n{WEATHER.attach(self.text)}", SYSTEM["prompt"])
+        # The room lets "turn off the lights in here" work through HA's MCP tools.
+        room = f", heard in the {self.area}" if self.area else ""
+        res = SESSION.ask(f"[Local time: {now}{room}]\n{WEATHER.attach(self.text)}", SYSTEM["prompt"])
         if res.get("is_error"):
             answer = "Sorry, that took too long." if res.get("result") == "timeout" \
                 else "Sorry, I couldn't get an answer."
@@ -308,7 +349,7 @@ class Job:
             deferred = self.deferred
         if deferred:
             t = time.monotonic()
-            self.announced = announce(answer)
+            self.announced = announce(answer, self.satellite)
             self.announce_s = time.monotonic() - t
         self.record(deferred)
 
@@ -317,6 +358,7 @@ class Job:
         entry = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "id": self.id, "model": MODEL,
             "text": self.text, "answer": self.answer, "deferred": deferred,
+            "satellite": self.satellite or None, "area": self.area or None,
             "ack_s": round(ACK_DEADLINE_S, 2) if deferred else None,
             "answer_s": round(self.answer_s, 2),
             "announce_s": self.announce_s and round(self.announce_s, 2),
@@ -371,8 +413,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         # HA resends the whole conversation each turn; Claude's own session
         # already has it, so only the newest user message goes over.
-        job = Job(text)
-        log(f"{job.id} <- {text!r}")
+        system = " ".join(m.get("content") or "" for m in body.get("messages", []) if m.get("role") == "system")
+        device = DEVICE_RE.search(system)
+        job = Job(text, device.group(1) if device else "")
+        log(f"{job.id} <- {text!r} ({job.area or 'no room'})")
         threading.Thread(target=job.run, daemon=True).start()
         job.done.wait(ACK_DEADLINE_S)
         with job.lock:
@@ -411,15 +455,16 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 if __name__ == "__main__":
-    if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
-        raise SystemExit("CLAUDE_CODE_OAUTH_TOKEN not set (EnvironmentFile claude.env)")
+    if not (os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") or os.environ.get("ANTHROPIC_API_KEY")):
+        raise SystemExit("set CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY")
     WORK_DIR.mkdir(parents=True, exist_ok=True)
-    if HASS_URL and HASS_TOKEN:
+    if MCP_URL and MCP_TOKEN:
         # Written 600 so the token never shows on a command line.
         MCP_FILE.touch(mode=0o600, exist_ok=True)
         MCP_FILE.write_text(json.dumps({"mcpServers": {"ha": {
-            "type": "http", "url": f"{HASS_URL}/api/mcp",
-            "headers": {"Authorization": f"Bearer {HASS_TOKEN}"}}}}))
+            "type": "http", "url": MCP_URL,
+            "headers": {"Authorization": f"Bearer {MCP_TOKEN}"}}}}))
     SYSTEM["prompt"] = SYSTEM_PROMPT.format(location=location_context())
-    log(f"neural bridge on :{PORT}, model {MODEL}, tools {TOOLS}, satellite {SATELLITE}")
+    log(f"neural bridge on :{PORT}, model {MODEL}, tools {TOOLS}, HA {HASS_URL or 'none'}, "
+        f"MCP {MCP_URL or 'none'}, fallback satellite {SATELLITE}")
     Server(("0.0.0.0", PORT), Handler).serve_forever()
