@@ -142,7 +142,7 @@ short clips.
 
 | Host | Model | Beam | Prompt | Clips | WER % | WER < 8 s % | Hard WER % | STT p50 ms | p90 ms | max ms |
 |---|---|---|---|---|---|---|---|---|---|---|
-| jarvis-node | small-int8 | 1 | current (prod prompt) | 145 | 6.3 | 7.2 | 11.1 | 929 | 1074 | 1471 |
+| jarvis-node | small-int8 | 2 | current (live) | 145 | 6.7 | 7.6 | 6.2 | 913 | 1069 | 1288 |
 | jarvis-node | small-int8 | 1 | ha | 145 | 8.3 | 8.4 | 9.7 | 958 | 1117 | 18999 |
 | **Pi 5** | **fluid-speech-pro** | - | none | 145 | 30.6 | 12.5 | 52.8 | **413** | **927** | 1972 |
 | Pi 5 | small-int8 | 1 | none | 36 | 24.2 | 24.2 | 0.0 | 5233 | 5980 | 74336 |
