@@ -72,6 +72,10 @@ can read its details, and that printed the OAuth token in a Claude Code session.
 pasted secrets to `/data/secrets` (600) and clears the options; they are excluded from HA backups. Checked on the
 Pi: no token in the add-on's details, and Claude still answers after a restart.
 
+**Voice test 2026-12-21, 23:23.** The node was still set to "Jarvis", so this tested jarvis-node, not the Pi. All 8 requests
+got a usable answer: STT 1.07-1.16 s, local commands 0.03 s, Claude 1.0-2.7 s, one device command through Claude 3.1 s ("the
+Troller" taken as TRON), the web question "On it." then spoken after 12.3 s. The node was then set to "Jarvis (all on Pi)".
+
 ## Still to do
 
 - Voice run with Chris on the bedroom node set to "Jarvis (all on Pi)": live STT p50/p90 and Piper time
@@ -79,4 +83,4 @@ Pi: no token in the add-on's details, and Claude still answers after a restart.
 - Cutover: Jarvis pipeline agent → `conversation.neural_core_add_on`, SQU-12 phrase set ≥ 83 % right first
   time, p50 ≤ 6 s. jarvis-node bridge stays as rollback for 2 weeks.
 - Late answers: the announce on the satellite that asked has not been heard yet.
-- Aliases for "Table Van" and "Sean" (Chris decides), then move the add-on repo URL to `main` after merge.
+- STT names: no aliases (Chris). Boosting tested and rejected (`stt-ab.md`), next step open. Then move the add-on repo URL to `main` after merge.
