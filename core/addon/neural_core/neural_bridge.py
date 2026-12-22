@@ -303,11 +303,15 @@ class Session:
                     result = ev
         finally:
             timer.cancel()
-            proc.wait()
+            # wait4 instead of wait: the child's peak RSS and CPU time, for sizing the HA box.
+            _, status, ru = os.wait4(proc.pid, 0)
+            proc.returncode = os.waitstatus_to_exitcode(status)
         if proc.returncode and proc.returncode < 0:
             result = {"is_error": True, "result": "timeout"}
         result["_wall_s"] = time.monotonic() - t0
         result["_first_text_s"] = first_text
+        result["_rss_mb"] = ru.ru_maxrss // 1024
+        result["_cpu_s"] = ru.ru_utime + ru.ru_stime
         return result
 
 
@@ -365,6 +369,7 @@ class Job:
             "announced": self.announced,
             "claude_wall_s": round(r.get("_wall_s", 0), 2),
             "first_text_s": r.get("_first_text_s") and round(r["_first_text_s"], 2),
+            "claude_rss_mb": r.get("_rss_mb"), "claude_cpu_s": r.get("_cpu_s") and round(r["_cpu_s"], 2),
             "api_ms": r.get("duration_api_ms"), "turns": r.get("num_turns"),
             "is_error": r.get("is_error"), "error": r.get("result") if r.get("is_error") else None,
             "session_id": r.get("session_id"), "cost_usd": r.get("total_cost_usd"),
@@ -374,7 +379,8 @@ class Job:
         }
         with RUNLOG.open("a") as f:
             f.write(json.dumps(entry) + "\n")
-        log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s: {self.answer[:80]!r}")
+        log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s "
+            f"({entry['claude_rss_mb']} MB, {entry['claude_cpu_s']} CPU-s): {self.answer[:80]!r}")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
