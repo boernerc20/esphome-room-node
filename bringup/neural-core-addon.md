@@ -56,10 +56,22 @@ Strict local matching (`conversation/agent/homeassistant/debug`) misses all of t
 | "Is Sean on?" (TRON) | guessed the fan | **wrong** |
 | "morning" / "night" | not tried (routines execute) | "Good Night" matches its sentence trigger; bare words don't |
 
+**0.1.2 (same day): exact slips are fixed in the add-on, mishears are not.**
+
+- "a" for "the" and bare "morning"/"night" are rewritten, checked with the strict `debug` command, and only
+  then run through HA's own agent. "Is a table lamp on?" and "Is a fan on?": 42-48 ms, answered locally.
+  The routines were only checked for a strict match, not run.
+- Names are never guessed. "table van" is only 0.74 similar to "Table Lamp" and may be "table fan"; a rule that
+  loose would also turn "dining room lamp" into "Living Room Lamp". Claude is told not to act on a guess and to ask
+  which device was meant. For the two questions above it still suggests the fan, but as an "if you meant".
+  Commands with misheard names ("turn on Sean") are untested. The fix for known mishears is an entity alias in HA.
+- After an update or restart the add-on refuses connections for a few seconds (weather lookup before the port opens).
+
 ## Still to do
 
 - Voice run with Chris on the bedroom node set to "Jarvis (all on Pi)": live STT p50/p90 and Piper time
   with the add-on running (0007 open item).
 - Cutover: Jarvis pipeline agent → `conversation.neural_core_add_on`, SQU-12 phrase set ≥ 83 % right first
   time, p50 ≤ 6 s. jarvis-node bridge stays as rollback for 2 weeks.
-- FSP fixes (see above), then move the add-on repo URL to `main` after merge.
+- Late answers: the announce on the satellite that asked has not been heard yet.
+- Aliases for "Table Van" and "Sean" (Chris decides), then move the add-on repo URL to `main` after merge.
