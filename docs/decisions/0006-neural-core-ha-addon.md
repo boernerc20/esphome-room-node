@@ -28,8 +28,7 @@ one set of MCP servers for every room.
 
 **Open items.**
 
-- ~~**STT on the HA box.**~~ Settled by [0007](0007-stt-on-ha-box.md). Today Whisper runs on jarvis-node (small-int8, about 1.1 s on x86 CPU); the
-  HA Pi 5 runs only Piper. Pi 5 latency is not measured yet. SQU-19 picks a model, or HA Cloud STT.
+- ~~**STT on the HA box.**~~ Settled by [0007](0007-stt-on-ha-box.md).
 - **Customer auth.** As far as we know, a sold product can't offer claude.ai login without
   Anthropic's approval. The add-on ships with API-key mode; customer subscription login waits for
   Anthropic's answer (SQU-20). Product tiers: 1) HA local intents, no account; 2) API key;

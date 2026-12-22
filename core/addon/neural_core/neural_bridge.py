@@ -8,11 +8,12 @@ reach here.
 
 Per request:
   1. Drop empty transcripts and known Whisper silence hallucinations (false wakes).
-  2. Run `claude -p --resume <session>` with web tools only, in a sandbox dir.
-  3. If the answer arrives within ACK_DEADLINE_S, return it to HA directly.
+  2. Retry common STT slips ("a" for "the") through HA's own intents, strict matches only.
+  3. Run `claude -p --resume <session>` with web tools only, in a sandbox dir.
+  4. If the answer arrives within ACK_DEADLINE_S, return it to HA directly.
      Otherwise return ACK_TEXT ("On it.") so the pipeline finishes, and speak
      the answer later via assist_satellite.announce.
-  4. Append one JSON line per request to RUNLOG (latency, turns, tokens, cost).
+  5. Append one JSON line per request to RUNLOG (latency, turns, tokens, cost).
 
 One long-lived Claude session for the household, kept in STATE_FILE and
 rotated after SESSION_IDLE_H hours of no use. Stdlib only.
@@ -21,14 +22,19 @@ Runs two ways: as a systemd user service on jarvis-node (homelab, SQU-16),
 and as the Neural Core HA add-on (SQU-18), where DATA_DIR=/data and HA is
 reached through the Supervisor proxy with SUPERVISOR_TOKEN.
 """
+import base64
 import http.server
 import json
 import os
 import re
 import shutil
+import socket
+import ssl
+import struct
 import subprocess
 import threading
 import time
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime
@@ -85,6 +91,8 @@ Your reply is read aloud by text-to-speech:
 Home Assistant already tried the request with its simple local commands and didn't match it.
 For device requests, use the Home Assistant tools (mcp__ha__*). Light colors are CSS color names
 without spaces (hotpink, skyblue, warmwhite is not one: use a color temperature instead).
+Requests come from speech recognition, which can mishear device names. If no device clearly has the
+name you were given, don't act on a guess: say which name you heard and ask which device was meant.
 After acting, confirm in a few words ("Done, the living room lamp is hot pink.").
 {location}"""
 
@@ -101,6 +109,127 @@ def ha_request(method, path, body=None, timeout=10, raw=False):
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read()
         return data.decode() if raw else json.loads(data or b"null")
+
+
+class HaSocket:
+    """Just enough of a WebSocket client for one HA command: the strict sentence check
+    has no REST endpoint, and the bridge is stdlib only."""
+
+    def __init__(self, timeout=5):
+        u = urllib.parse.urlsplit(HASS_URL)
+        tls = u.scheme == "https"
+        self.sock = socket.create_connection((u.hostname, u.port or (443 if tls else 80)), timeout)
+        try:
+            if tls:
+                self.sock = ssl.create_default_context().wrap_socket(self.sock, server_hostname=u.hostname)
+            # The Supervisor's proxy serves the socket at /core/websocket, Core itself at /api/websocket.
+            path = u.path + ("/websocket" if u.path else "/api/websocket")
+            self.sock.sendall((f"GET {path} HTTP/1.1\r\nHost: {u.netloc}\r\nUpgrade: websocket\r\n"
+                               "Connection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"
+                               f"Sec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\n\r\n").encode())
+            self.f = self.sock.makefile("rb")
+            status = self.f.readline()
+            if b" 101 " not in status:
+                raise OSError(f"websocket refused: {status!r}")
+            while self.f.readline() not in (b"\r\n", b""):
+                pass
+            self.recv()  # auth_required
+            self.send({"type": "auth", "access_token": HASS_TOKEN})
+            if self.recv().get("type") != "auth_ok":
+                raise OSError("websocket auth failed")
+        except BaseException:
+            self.sock.close()
+            raise
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.sock.close()
+
+    def _frame(self, opcode, data):
+        n, mask = len(data), os.urandom(4)
+        size = bytes([0x80 | n]) if n < 126 else b"\xfe" + struct.pack(">H", n) if n < 65536 \
+            else b"\xff" + struct.pack(">Q", n)
+        self.sock.sendall(bytes([0x80 | opcode]) + size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+
+    def _read(self, n):
+        data = self.f.read(n)
+        if len(data) < n:
+            raise OSError("websocket closed")
+        return data
+
+    def send(self, msg):
+        self._frame(1, json.dumps(msg).encode())
+
+    def recv(self):
+        data = b""
+        while True:
+            head, size = self._read(2)
+            n = size & 0x7F
+            if n > 125:
+                n = struct.unpack(">H", self._read(2))[0] if n == 126 else struct.unpack(">Q", self._read(8))[0]
+            payload, opcode = self._read(n), head & 0x0F
+            if opcode == 9:
+                self._frame(10, payload)
+            elif opcode == 8:
+                raise OSError("websocket closed")
+            elif opcode in (0, 1):
+                data += payload
+                if head & 0x80:
+                    return json.loads(data)
+
+    def command(self, **msg):
+        self.send({"id": 1, **msg})
+        while (r := self.recv()).get("id") != 1 or r.get("type") != "result":
+            pass
+        if not r["success"]:
+            raise OSError(r["error"])
+        return r["result"]
+
+
+def rewrite(text):
+    """The sentence HA would have matched, for two habits of the Pi's STT (Fluid Speech Pro):
+    "a" for "the", and bare "morning"/"night" for the routines. None if neither applies.
+    Device names are never guessed: a near miss could switch the wrong device."""
+    t = re.sub(r"[^\w\s'%-]", "", text).strip()
+    if m := re.fullmatch(r"(morning|night)", t, re.I):
+        return f"good {m[1].lower()}"
+    if re.match(r"(turn|switch|is)\b", t, re.I):
+        fixed = re.sub(r"\ban?\b", "the", t, flags=re.I)
+        if fixed != t:
+            return fixed
+    return None
+
+
+def local_retry(text, device_id):
+    """Run the rewritten sentence through HA's own intents. Returns its reply, or None for Claude.
+
+    /api/conversation/process also matches loosely ("Is the vacuum docked?" starts a clean), so
+    the sentence only runs if HA's strict check matches it. HA tries that same match first."""
+    sentence = rewrite(text) if HASS_URL and HASS_TOKEN else None
+    if not sentence:
+        return None
+    ctx = {"language": "en", **({"device_id": device_id} if device_id else {})}
+    try:
+        with HaSocket() as ws:
+            found = ws.command(type="conversation/agent/homeassistant/debug", sentences=[sentence], **ctx)["results"][0]
+    except Exception as e:
+        log(f"strict check failed: {e}")
+        return None
+    if not (found and found.get("match")):
+        return None
+    try:
+        r = ha_request("POST", "/api/conversation/process",
+                       {"text": sentence, "agent_id": "conversation.home_assistant", **ctx}, timeout=30)["response"]
+    except Exception as e:
+        # It may have run, so Claude must not do it a second time.
+        log(f"local retry of {sentence!r} failed: {e}")
+        return "Sorry, I'm not sure that worked."
+    if r.get("response_type") == "error":
+        return None
+    log(f"local retry: {text!r} -> {sentence!r}")
+    return r.get("speech", {}).get("plain", {}).get("speech") or "Done."
 
 
 ROOMS = {}
@@ -323,6 +452,8 @@ class Job:
     def __init__(self, text, device_id=""):
         self.id = uuid.uuid4().hex[:8]
         self.text = text
+        self.device_id = device_id
+        self.local = False
         self.satellite, self.area = room_of(device_id)
         self.t0 = time.monotonic()
         self.done = threading.Event()
@@ -335,11 +466,9 @@ class Job:
         self.announced = None
 
     def run(self):
-        # Stamped on every request, not in the system prompt: a session resumes for hours.
-        now = datetime.now(HOME_TZ["tz"]).strftime("%A %B %-d %Y, %-I:%M %p")
-        # The room lets "turn off the lights in here" work through HA's MCP tools.
-        room = f", heard in the {self.area}" if self.area else ""
-        res = SESSION.ask(f"[Local time: {now}{room}]\n{WEATHER.attach(self.text)}", SYSTEM["prompt"])
+        reply = local_retry(self.text, self.device_id)
+        self.local = reply is not None
+        res = {"result": reply} if self.local else self.ask_claude()
         if res.get("is_error"):
             answer = "Sorry, that took too long." if res.get("result") == "timeout" \
                 else "Sorry, I couldn't get an answer."
@@ -357,11 +486,18 @@ class Job:
             self.announce_s = time.monotonic() - t
         self.record(deferred)
 
+    def ask_claude(self):
+        # Stamped on every request, not in the system prompt: a session resumes for hours.
+        now = datetime.now(HOME_TZ["tz"]).strftime("%A %B %-d %Y, %-I:%M %p")
+        # The room lets "turn off the lights in here" work through HA's MCP tools.
+        room = f", heard in the {self.area}" if self.area else ""
+        return SESSION.ask(f"[Local time: {now}{room}]\n{WEATHER.attach(self.text)}", SYSTEM["prompt"])
+
     def record(self, deferred):
         r, u = self.res, self.res.get("usage") or {}
         entry = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "id": self.id, "model": MODEL,
-            "text": self.text, "answer": self.answer, "deferred": deferred,
+            "text": self.text, "answer": self.answer, "deferred": deferred, "local": self.local,
             "satellite": self.satellite or None, "area": self.area or None,
             "ack_s": round(ACK_DEADLINE_S, 2) if deferred else None,
             "answer_s": round(self.answer_s, 2),
@@ -379,8 +515,8 @@ class Job:
         }
         with RUNLOG.open("a") as f:
             f.write(json.dumps(entry) + "\n")
-        log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s "
-            f"({entry['claude_rss_mb']} MB, {entry['claude_cpu_s']} CPU-s): {self.answer[:80]!r}")
+        how = "local" if self.local else f"{entry['claude_rss_mb']} MB, {entry['claude_cpu_s']} CPU-s"
+        log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s ({how}): {self.answer[:80]!r}")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):

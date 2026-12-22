@@ -33,6 +33,9 @@ Neural Node ─ wake word, audio ─► Assist pipeline (STT → local intents f
 
 - Answers within `ack_deadline_s` (4 s) are spoken directly. Slower ones (web searches) get
   "On it." and the answer is announced on the satellite that heard the request.
+- "the" heard as "a" ("turn on a table lamp") and bare "morning" / "night" are retried through
+  Assist first, and only run if Assist matches the corrected sentence exactly. Device names are never
+  guessed: if speech recognition keeps mishearing one, add what it hears as an alias on that entity.
 - One Claude conversation for the whole household, reset after `session_idle_hours` idle.
 - Empty transcripts and STT silence artefacts ("thank you", "you") are dropped without a call.
 - One line per request in `/data/runs.jsonl` (latency, turns, tokens, cost).

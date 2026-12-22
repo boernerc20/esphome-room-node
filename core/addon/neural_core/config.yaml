@@ -1,5 +1,5 @@
 name: Neural Core
-version: "0.1.1"
+version: "0.1.2"
 slug: neural_core
 description: Voice requests Assist can't handle go to Claude (Neural Node)
 url: https://github.com/boernerc20/esphome-room-node/tree/main/core/addon/neural_core
