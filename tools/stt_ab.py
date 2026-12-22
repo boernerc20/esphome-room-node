@@ -29,9 +29,12 @@ from pathlib import Path
 BENCH = Path(os.environ.get("BENCH", "/mnt/ai/apps/stt-bench"))
 MODELS_DIR = os.environ.get("MODELS_DIR", "/mnt/ai/models/whisper")
 THREADS = int(os.environ.get("THREADS", "8"))  # wyoming-whisper.service: OMP_NUM_THREADS=8
-# The prompt wyoming-whisper.service uses today.
+# The prompt wyoming-whisper.service used until 2026-12-21 (`current` in the results).
 CURRENT_PROMPT = ("Turn on the Table Lamp. Turn off the Bedside Light, Desk Lights, Fan, TRON, Exit Sign, "
                   "Ring Light, Workstation.")
+# Live since 2026-12-21 (SQU-14): `current` plus the names it lacked.
+SHORT_PROMPT = ("Turn on the Table Lamp. Turn off the Bedside Light, Lamp, Tree, Fan, TRON, Exit Sign, Ring Light, "
+                "Foundry Chamber Light, Workstation.")
 ALIAS = {"small-int8": "rhasspy/faster-whisper-small-int8"}  # what wyoming-faster-whisper loads
 # SQU-12 acceptance run, ~2 m with the TV on (bringup/voice-accuracy.md). UTC.
 TV_RUN = ("2026-12-21T02:09", "2026-12-21T02:22")
@@ -199,7 +202,7 @@ def clips(need_ref=False):
 
 def prompts():
     p = BENCH / "prompt.txt"
-    out = {"none": "", "current": CURRENT_PROMPT, "ha": p.read_text().strip() if p.exists() else None}
+    out = {"none": "", "current": CURRENT_PROMPT, "short": SHORT_PROMPT, "ha": p.read_text().strip() if p.exists() else None}
     out.update({f.stem[7:]: f.read_text().strip() for f in BENCH.glob("prompt-*.txt")})  # prompt-<name>.txt
     return out
 
