@@ -13,7 +13,8 @@ Per request:
   4. If the answer arrives within ACK_DEADLINE_S, return it to HA directly.
      Otherwise return ACK_TEXT ("On it.") so the pipeline finishes, and speak
      the answer later via assist_satellite.announce.
-  5. Append one JSON line per request to RUNLOG (latency, turns, tokens, cost).
+  5. Append one JSON line per request to RUNLOG (latency, turns, tokens, cost) and log
+     what the request cost and the spend so far this month.
 
 One long-lived Claude session for the household, kept in STATE_FILE and
 rotated after SESSION_IDLE_H hours of no use. Stdlib only.
@@ -75,6 +76,9 @@ SATELLITE = os.environ.get("SATELLITE", "assist_satellite.bedroom_node_assist_sa
 DEVICE_RE = re.compile(r"device_id:\s*([0-9a-f]{32})")
 WEATHER_REFRESH_S = float(os.environ.get("WEATHER_REFRESH_S", "600"))
 FAKE_MODEL = "neural-core"
+# Which credential Claude Code will use (it prefers the API key when both are set).
+# On a subscription the dollar figures are what the API would charge, not a bill.
+AUTH = "api_key" if os.environ.get("ANTHROPIC_API_KEY") else "subscription"
 # HA's time zone. jarvis-node runs on UTC, so without this every evening reply is a day ahead.
 HOME_TZ = {"tz": None}
 
@@ -448,6 +452,47 @@ SESSION = Session()
 SYSTEM = {"prompt": SYSTEM_PROMPT.format(location="")}
 
 
+def read_runs(path=None):
+    try:
+        lines = (path or RUNLOG).read_text().splitlines()
+    except OSError:
+        return []
+    runs = []
+    for line in lines:
+        try:
+            runs.append(json.loads(line))
+        except ValueError:
+            pass  # a line cut short by a power cut
+    return runs
+
+
+def request_costs(runs):
+    """USD per request, in the order of `runs`.
+
+    cost_usd in the log is Claude Code's estimate for the whole session so far (--resume
+    restores the earlier total), so a request cost the step up from the previous total.
+    Sorting by total, because deferred answers are logged late."""
+    costs, last = [0.0] * len(runs), {}
+    for i in sorted(range(len(runs)), key=lambda i: runs[i].get("cost_usd") or 0):
+        total, sid = runs[i].get("cost_usd"), runs[i].get("session_id")
+        if total is None:
+            continue
+        costs[i] = total - last.get(sid, 0)
+        if sid:
+            last[sid] = total
+    return costs
+
+
+def month_spend(runs, month):
+    """(USD, Claude requests) for a month given as YYYY-MM."""
+    mine = [c for r, c in zip(runs, request_costs(runs)) if r["ts"].startswith(month) and not r.get("local")]
+    return sum(mine), len(mine)
+
+
+def spend_note():
+    return "API estimate" if AUTH == "api_key" else "notional: a subscription isn't billed per request"
+
+
 class Job:
     def __init__(self, text, device_id=""):
         self.id = uuid.uuid4().hex[:8]
@@ -509,6 +554,7 @@ class Job:
             "api_ms": r.get("duration_api_ms"), "turns": r.get("num_turns"),
             "is_error": r.get("is_error"), "error": r.get("result") if r.get("is_error") else None,
             "session_id": r.get("session_id"), "cost_usd": r.get("total_cost_usd"),
+            "auth": AUTH,
             "in_tok": u.get("input_tokens"), "out_tok": u.get("output_tokens"),
             "cache_read_tok": u.get("cache_read_input_tokens"),
             "cache_write_tok": u.get("cache_creation_input_tokens"),
@@ -517,6 +563,13 @@ class Job:
             f.write(json.dumps(entry) + "\n")
         how = "local" if self.local else f"{entry['claude_rss_mb']} MB, {entry['claude_cpu_s']} CPU-s"
         log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s ({how}): {self.answer[:80]!r}")
+        if r.get("is_error"):
+            # The spoken line is generic; a bad key or an empty balance only shows here.
+            log(f"{self.id} Claude error: {str(r.get('result'))[:200]}")
+        if not self.local:
+            runs, month = read_runs(), entry["ts"][:7]
+            cost = next((c for x, c in zip(runs, request_costs(runs)) if x.get("id") == self.id), 0)
+            log(f"{self.id} cost ${cost:.4f}, {month} so far ${month_spend(runs, month)[0]:.2f} ({spend_note()})")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -609,4 +662,7 @@ if __name__ == "__main__":
     SYSTEM["prompt"] = SYSTEM_PROMPT.format(location=location_context())
     log(f"neural bridge on :{PORT}, model {MODEL}, tools {TOOLS}, HA {HASS_URL or 'none'}, "
         f"MCP {MCP_URL or 'none'}, fallback satellite {SATELLITE}")
+    month = time.strftime("%Y-%m")
+    usd, n = month_spend(read_runs(), month)
+    log(f"spend {month}: ${usd:.2f} over {n} Claude requests ({spend_note()})")
     Server(("0.0.0.0", PORT), Handler).serve_forever()
