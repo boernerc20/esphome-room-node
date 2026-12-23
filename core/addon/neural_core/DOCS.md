@@ -49,8 +49,8 @@ Neural Node ─ wake word, audio ─► Assist pipeline (STT → local intents f
   guessed.
 - One Claude conversation for the whole household, reset after `session_idle_hours` idle.
 - Empty transcripts and STT silence artefacts ("thank you", "you") are dropped without a call.
-- One line per request in `/data/runs.jsonl` (latency, turns, tokens, cost). `cost_usd` there is the
-  running total of the Claude conversation, not of that request.
+- One line per request in `/data/runs.jsonl` (latency, turns, tokens, cost). `cost_usd` and `api_ms`
+  there are running totals of the Claude conversation, not of that request.
 - The add-on log shows each request's cost and the total for the month, and the month's total again
   at start. These are estimates at list price; the bill is on platform.claude.com.
 

@@ -112,8 +112,9 @@ trade accuracy for speed.
 `runs.jsonl`: direct vs deferred, answer-time p50/p90, turns, API-equivalent cost per day and per
 month. It imports `neural_bridge.py`, so copy both from the repo together.
 
-`cost_usd` in `runs.jsonl` is Claude Code's total for the whole session so far (it restores it on
-`--resume`), so don't add the lines up: that overstated 2026-12-18..22 as $31 instead of $2.19.
+`cost_usd` and `api_ms` in `runs.jsonl` are Claude Code's totals for the whole session so far (it
+restores them on `--resume`); `turns` and the token counts are per request. For one request's API
+time, subtract the previous total of the same `session_id`. Don't add the lines up: that overstated 2026-12-18..22 as $31 instead of $2.19.
 
 First day (2026-12-18, 11 real requests, 0 errors): direct answers p50 1.8 s / p90 2.2 s. The 3
 deferred ones were weather, all from before the forecast cache. Cached steady state is

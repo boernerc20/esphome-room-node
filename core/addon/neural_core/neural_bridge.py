@@ -561,7 +561,11 @@ class Job:
         }
         with RUNLOG.open("a") as f:
             f.write(json.dumps(entry) + "\n")
-        how = "local" if self.local else f"{entry['claude_rss_mb']} MB, {entry['claude_cpu_s']} CPU-s"
+        # Turns and tokens are this request's own (unlike cost_usd and api_ms): they explain a slow answer.
+        how = "local" if self.local else (
+            f"{entry['claude_rss_mb']} MB, {entry['claude_cpu_s']} CPU-s, {entry['turns']} turns, tokens: "
+            f"{entry['in_tok']} in, {entry['cache_read_tok']} cache read, {entry['cache_write_tok']} cache write, "
+            f"{entry['out_tok']} out")
         log(f"{self.id} {'deferred' if deferred else 'direct'} {entry['answer_s']}s ({how}): {self.answer[:80]!r}")
         if r.get("is_error"):
             # The spoken line is generic; a bad key or an empty balance only shows here.
