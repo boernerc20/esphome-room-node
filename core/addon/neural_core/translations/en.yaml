@@ -1,0 +1,26 @@
+configuration:
+  claude_oauth_token:
+    name: Claude OAuth token
+    description: From `claude setup-token` (Claude subscription). Moved to private storage at the next start, so this field then goes empty. Paste a new one to replace it.
+  anthropic_api_key:
+    name: Anthropic API key
+    description: Alternative to the OAuth token, billed per request. Also moved to private storage at start.
+  model:
+    name: Model
+    description: Claude model ID. claude-opus-5-5 was the fastest in testing.
+  default_satellite:
+    name: Fallback satellite
+    description: >-
+      assist_satellite entity that speaks late answers when a request doesn't say which
+      device heard it. Normally empty: the conversation agent's prompt passes the device.
+  session_idle_hours:
+    name: Session reset (hours)
+    description: Start a fresh Claude conversation after this long without a request.
+  ack_deadline_s:
+    name: Reply deadline (seconds)
+    description: Slower answers get "On it." first and are announced when ready.
+  ha_mcp_token:
+    name: HA long-lived token (MCP)
+    description: Only if device control fails. A long-lived access token for HA's MCP server.
+network:
+  8651/tcp: Ollama-compatible API, only needed from outside HA

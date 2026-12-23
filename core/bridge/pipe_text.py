@@ -7,7 +7,7 @@ Prints one JSON line per sentence: processed_locally, response_type, error code,
 import asyncio, json, os, sys, time
 import websockets
 
-PIPELINE = "01ktcnd06fcs50smtjc7mfk0t8"
+PIPELINE = os.environ.get("PIPELINE", "01ktcnd06fcs50smtjc7mfk0t8")  # Jarvis; "Jarvis (all on Pi)" = 01madx93pyknyhr31frzs889e5
 DEVICE = "860c217df2cf76c7fd77e5cfad2c5ce8"
 
 

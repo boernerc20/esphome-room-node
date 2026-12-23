@@ -237,3 +237,34 @@ at 1.0 s, so Jarvis stays on it. Done 2026-12-21 (Chris):
 
 - Live STT/TTS times with the Neural Core add-on running on the Pi (SQU-18 isn't built yet).
 - FSP on a Pi 4 or Green, if one turns up.
+
+## Boosting the home's own names in Fluid Speech Pro (SQU-18, 2026-12-21)
+
+**Doesn't work.** `tools/stt_hot.py` on jarvis-node, sherpa-onnx 2.0.4, the same int8 model as the Pi. 48 names taken
+automatically from HA (exposed entities, aliases, areas). `decoy-4` adds 100 made-up names. Speed is not comparable
+with the Pi.
+
+All 145 clips (87 with a local action):
+
+| Config | WER < 8 s % | Names inserted | Same action | Wrong |
+|---|---|---|---|---|
+| greedy (what the Whisper add-on does) | 12.7 | 0 | 78 % (68/87) | 0 |
+| **beam search, 4 paths, no names** | **8.8** | 0 | **83 % (72/87)** | 0 |
+| beam + boost 1 | 8.6 | 0 | 83 % (72/87) | 0 |
+| beam + boost 2 | 9.8 | 0 | 82 % (71/87) | 0 |
+
+The 130 clips under 8 s (79 with a local action):
+
+| Config | WER % | Names heard | Names inserted | Same action |
+|---|---|---|---|---|
+| greedy | 12.7 | 57/65 | 0 | 82 % |
+| beam | 8.8 | 56/65 | 0 | 85 % |
+| boost 4 | 21.9 | 54/65 | 14 | 77 % |
+| boost 4 + 100 decoys | 20.7 | 54/65 | 12 | 77 % |
+| boost 8 | 218.6 | 52/65 | 373 | 9 % |
+
+- No boost recovers a missed name, and strong ones insert names nobody said.
+- Beam search is a small gain (4 more of 87, so a thin margin) at about 1.6x the decode time here. The Whisper add-on
+  can't use it: 3.10.0 ignores `beam_size` for this model (`SherpaTranscriber` always decodes greedily).
+- Upstream already biases Whisper and Qwen3-ASR with HA's names (`--hass-token`), but the add-on doesn't expose it, and
+  Whisper is too slow on the Pi. Qwen3-ASR's speed on the Pi is unknown.

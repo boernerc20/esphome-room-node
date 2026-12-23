@@ -8,7 +8,8 @@ mishears and agent-side failures, so the agent was replaced before this full rec
 **Setup at test time**
 - Node: prototype (SPH0645), `gain_factor: 4`, `auto_gain: 31dBFS`, `noise_suppression_level: 2`, wake cutoff 0.85
 - Pipeline "Jarvis": `stt.faster_whisper_2` (small-int8, beam 2) → `prefer_local_intents: true`, else
-  `conversation.neural_core` (Claude via the bridge, `core/bridge/`) → Piper
+  `conversation.neural_core_add_on` (Claude in the HA add-on, `core/addon/`, since 2026-12-22; before that
+  `conversation.neural_core` on jarvis-node) → Piper
 - Claude path logs: `~/neural-core/runs.jsonl` on jarvis-node (`runs_report.py`)
 - Logging: `neural-runlog.service` on jarvis-node → `/mnt/ai/apps/neural-runlog/runs.jsonl`
 - Audio: HA saves every run's STT input to `/share/assist_pipeline/<id>/Jarvis/<run>/01_stt-*.wav`
