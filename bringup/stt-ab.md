@@ -268,3 +268,138 @@ The 130 clips under 8 s (79 with a local action):
   can't use it: 3.10.0 ignores `beam_size` for this model (`SherpaTranscriber` always decodes greedily).
 - Upstream already biases Whisper and Qwen3-ASR with HA's names (`--hass-token`), but the add-on doesn't expose it, and
   Whisper is too slow on the Pi. Qwen3-ASR's speed on the Pi is unknown.
+
+## SQU-21: Qwen3-ASR, and what a name prompt does (2026-12-23)
+
+**Qwen3-ASR-1.7B with no name prompt is the only candidate that gets close to jarvis-node: 92 % same action, 0 wrong.
+The name prompt does not help, and it makes Qwen recite the prompt. Nothing was run on the Pi.**
+
+`tools/stt_qwen.py` on jarvis-node (bench dir `/mnt/ai/apps/stt-bench-qwen`), in-process with wyoming-faster-whisper's
+own transcriber and name-prompt code, on the 145 SQU-14 clips (87 with a local action). Library 3.13.0 and 3.10.0:
+**the Pi's Whisper add-on 3.10.0 is wyoming-faster-whisper 3.13.0** (the two version numbers are unrelated).
+The prompts are built the way `--hass-token` builds them, from HA's exposed entities and areas, nothing hand-picked.
+
+| Model | Name prompt | Same action | Wrong | Names inserted | Prompt recited (clips) | WER < 8 s % |
+|---|---|---|---|---|---|---|
+| Fluid Speech Pro, greedy (today; 80 % measured on the Pi) | - | 78 % (68/87) | 0 | 0 | 0 | 12.7 |
+| Fluid Speech Pro, beam 4 | - | 83 % (72/87) | 0 | 0 | 0 | 8.8 |
+| Qwen3-ASR 0.6B | none | 83 % (72/87) | 0 | 0 | 0 | 14.5 |
+| Qwen3-ASR 0.6B | this home | 83 % (72/87) | 0 | 360 | 9 | 135 |
+| Qwen3-ASR 0.6B | this home + 100 made-up | 80 % (70/87) | 0 | 488 | 8 | 121 |
+| Qwen3-ASR 0.6B | a made-up home only | 79 % (69/87) | 0 | 298 | 6 | 57 |
+| **Qwen3-ASR 1.7B** | **none** | **92 % (80/87)** | 0 | 0 | 1 | 11.9 |
+| Qwen3-ASR 1.7B | this home | 94 % (82/87) | 0 | 165 | 4 | 79 |
+| Qwen3-ASR 1.7B | this home + 100 made-up | 94 % (82/87) | 0 | 44 | 3 | 28 |
+| Qwen3-ASR 1.7B | a made-up home only | 93 % (81/87) | 0 | 160 | 6 | 69 |
+
+(3.10.0 runs shown. 3.13.0 ran 0.6B only: 84 / 83 / 80 / 79 %, 9–11 of 145 transcripts worded differently, same
+prompt-reciting. The `+100 made-up` prompt has a raised 900-token budget; the others use the default 200.)
+
+- **Recited prompt:** on some clips with TV speech or trailing noise Qwen outputs the whole name list after, or instead
+  of, what was said. No wrong action came of it here, but the Neural Core would be handed that text.
+- The 1.7B prompt's 2-clip gain also appears with a made-up home's names (93 %), so it is not from knowing the names.
+- "Wrong" counts the 87 clips with a local action. On the other 58, each config triggers one or two actions; for the
+  no-prompt configs they are a clip with an empty ref that all models hear as "Good morning", and one ref that says "a table lamp".
+
+**Names no home here has.** 40 made-up devices ("Aqara Pendant", "Nursery Blinds"), one command each, spoken by four
+Piper voices. Clean synthetic speech and 40 clips, so differences of 2–3 are noise.
+
+| Model | Prompt: none | that home's names | names with none of them |
+|---|---|---|---|
+| Qwen3-ASR 0.6B, names right of 40 | 29 | 37 | 34 |
+| Qwen3-ASR 1.7B, names right of 40 | 32 | 34 | 36 |
+| Fluid Speech Pro, names right of 40 | 29 | - | - |
+
+A list with none of the home's names helps almost as much (it shares words like "Pendant", "Porch", "Ecobee"), so this
+is mostly general vocabulary, not the names. On unfamiliar names, Qwen 1.7B without a prompt is only a little ahead of
+Fluid Speech Pro (32 vs 29): **its 92 % on the real clips is evidence about this home's kind of names, not every home's.**
+
+### Speed (jarvis-node, idle, 4 threads, 130 clips under 8 s)
+
+| Config | p50 ms | p90 ms | Pi 5 p50, estimate |
+|---|---|---|---|
+| Fluid Speech Pro, greedy | 215–217 | 353–355 | 0.41 s (measured, SQU-19) |
+| Fluid Speech Pro, beam 4 | 428 | 726 | ~0.8 s |
+| Qwen3-ASR 0.6B, no prompt | 440–460 | 612–629 | ~0.9 s |
+| Qwen3-ASR 0.6B, home prompt | 464 | 678 | ~0.9 s |
+| Qwen3-ASR 1.7B, no prompt | 940 | 1323 | ~1.8 s |
+
+The Pi column is **an estimate**: the jarvis-node ratio to Fluid Speech Pro times the Pi's 0.41 s. Upstream's own Pi 5
+figures (not ours) are 1.10 s for a 3.1 s command on 0.6B, and about twice that for 1.7B, so 1.7B is probably over
+the 1.5 s p50 target. Upstream also gives 2.5 GB RAM for 1.7B (1.4–1.6 GB for 0.6B), against 1.15 GB for Fluid Speech Pro
+today. `--qwen3-asr-streaming` and `--vad-clip` could cut the wait; neither was tested.
+
+### Why the Pi was not timed
+
+The Whisper add-on ships the Qwen3-ASR code, but its `stt_library` option does not list `qwen3-asr`, so no option
+selects it. Its options were only read, not changed. Ways to get a Pi number, least invasive first (Chris decides):
+
+1. A local app on the HA box that is only a `config.yaml`: the official image `ghcr.io/home-assistant/app-whisper:3.10.0`
+   with `qwen3-asr` added to the `stt_library` list, on another port, in no pipeline. It installs a new app on the live
+   box; uninstall afterwards. No build, no protection mode change. Untried.
+2. Ask `home-assistant/app-whisper` to add `qwen3-asr` to that list, and wait for a release.
+3. SSH with protection mode off and `docker run`. More invasive; not recommended.
+
+### Upstream draft: `beam_size` for Fluid Speech Pro (not posted, needs Chris's OK)
+
+Repo `rhasspy/wyoming-faster-whisper`. Still true in 3.13.0; no existing issue or PR found by searching "beam".
+
+> **sherpa: `--beam-size` is ignored for offline (non-streaming) models**
+>
+> `SherpaStreamingTranscriber` passes `decoding_method` and `max_active_paths` from `beam_size`, but
+> `SherpaTranscriber` (Fluid Speech Pro, the `auto` default for English and others) is built without them, so it
+> always decodes greedily. `--beam-size` and the Home Assistant app's "Beam size" option silently do nothing.
+>
+> On 145 recorded voice commands from one home (int8 model, sherpa-onnx 2.0.4), beam 4 lowered word error rate on
+> clips under 8 s from 12.7 % to 8.8 %, and 72 instead of 68 of 87 commands matched the right intent. Decode time
+> roughly doubled (p50 215 → 428 ms, i9-9900K, 4 threads). Not timed on a Pi.
+>
+> The fix passes `beam_size` to the constructor, as the streaming class does. Note that `--beam-size 0` (auto) resolves
+> to 5 on x86 and 1 on ARM, so this would turn beam search on by default on x86. If that is unwanted, beam search
+> could require an explicit `--beam-size`.
+
+Patch (against 3.13.0; checked by loading the patched `SherpaTranscriber` with beam 1 and 4: 8 of 130 transcripts
+differ; upstream's tests not run):
+
+```diff
+--- a/wyoming_faster_whisper/sherpa_handler.py
++++ b/wyoming_faster_whisper/sherpa_handler.py
+@@ -309,12 +309,18 @@
+         cpu_threads: int = 4,
+         device: str = "cpu",
+         revision: Optional[str] = None,
++        beam_size: int = 1,
+     ) -> None:
+         """Initialize model."""
+         model_dir = _ensure_model(model_id, cache_dir, local_files_only, revision)
+         provider = _resolve_provider(device)
+         prefer_int8 = provider == "cpu"
+ 
++        # As in SherpaStreamingTranscriber: a beam size > 1 enables beam search.
++        # The decoding method is fixed when the recognizer is created, so the
++        # beam_size argument of transcribe() cannot change it.
++        decoding_method = "modified_beam_search" if beam_size > 1 else "greedy_search"
++
+         # Load model. Locate the files by prefix so that both the int8-only
+         # releases and model directories that ship an fp32 graph work.
+         self.recognizer = so.OfflineRecognizer.from_transducer(
+@@ -325,6 +331,8 @@
+             tokens=f"{model_dir}/tokens.txt",
+             provider=sherpa_session_provider(provider),
+             model_type="nemo_transducer",
++            decoding_method=decoding_method,
++            max_active_paths=max(beam_size, 1),
+         )
+ 
+         # Prime model so that the first transcription will be fast
+--- a/wyoming_faster_whisper/models.py
++++ b/wyoming_faster_whisper/models.py
+@@ -353,6 +353,7 @@
+                 self.download_dir,
+                 local_files_only=local_files_only,
+                 cpu_threads=self.cpu_threads,
++                beam_size=self.beam_size,
+                 device=self.device,
+                 revision=FLUID_REVISION if model == FLUID_MODEL else None,
+             )
+```
