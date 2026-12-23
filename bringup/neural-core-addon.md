@@ -93,8 +93,23 @@ Piper lessac-medium, uncached, 5 runs, median: 19 characters 275 ms idle, 280 ms
 jarvis-node. Four read-only questions as text all right: Claude 1.6-2.8 s, local 16 ms. **Rollback:** set the Jarvis
 pipeline's conversation agent to `conversation.neural_core`. Keep the jarvis-node bridge running until 2027-01-05.
 
+**SQU-12 phrases on the live add-on, 2026-12-23.** Chris's 2026-12-20 recordings (~2 m, TV on) replayed through the live
+Jarvis pipeline with `tools/voice_replay.py`, not spoken again. So this tests STT, intents, agent and actions, not the mic
+or wake word, which the cutover didn't change. Not replayed: H6 (never recorded) and H10 (runs the morning routine).
+
+- **27 of 28 right (96 %).** 18 local, 10 Claude. The miss is H5: "twenty percent" heard as 50 %, as on 12-20. In H9 the fan
+  was already off, so only the table lamp half was really tested. Devices and lists were restored.
+- Claude, end of recording to full answer ready: p50 5.5 s, max 10.4 s (H7). Measured this way the 6 s target passes.
+  **As logged by HA (whole run, including the time spent talking) p50 is 12.5 s**, and it was 11.6 s on 12-20, because the
+  clips are long: 6 s was never met on that measure.
+- **Claude was slower than on 12-20:** 6 of 10 answers passed the 4 s limit and came as "On it." plus an announcement,
+  against 2 of 13. Cause not known (one run; the same kind of question took 1.6-2.8 s at night). Watch `runs.jsonl`.
+- Found: an announcement turns the ring light off if it was on as a lamp (node firmware, `light.turn_off: ring`).
+
 ## Still to do
 
-- SQU-12 phrase set by voice: >= 83 % right first time, p50 <= 6 s through Claude.
-- After merge: move the add-on repo URL to `main`.
+- Rollback until 2027-01-05: keep the jarvis-node bridge.
+- HA still installs the add-on from the SQU-18 branch, so **don't delete that branch**. Supervisor derives the add-on's ID from
+  the repo URL: on `main` it's a new add-on (`5bcb5f00_neural_core`) that needs the token pasted again and a new Ollama
+  URL. Move it at the next add-on update.
 - Speech recognition accuracy on the Pi: SQU-21.
