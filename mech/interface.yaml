@@ -33,7 +33,12 @@ fixed_parts:
   - {ref: J1,  what: USB-C,                 x: 9.16, y: 21.97, rot: -90, side: top, edge: left,   opening: {w: 9.5, h: 3.5}}
   - {ref: J3,  what: e-paper cable (8p PH), x: 84.5, y: 20.5,  rot: 90,  side: top, edge: right}
   - {ref: J4,  what: LED ring (3p XH),      x: 24.0, y: 9.55,  rot: 0,   side: top, edge: bottom}   # cable stays inside the case (enclosure v1), no slot
-  - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top}
+  # B2B-PH-SM4-TB, top entry. The board STEP has no model for it, so tools/mech_enclosure.py checks these boxes instead.
+  # JST PH datasheet: header 6.6 high, 8.6 with the PHR-2 plug in; header 7.95 x 5.0, plug 5.8 x 4.5 (w x d).
+  # offset = body centre from the anchor (KiCad footprint); plug centred on the body is an assumption.
+  # wire_bend = room above the plug for the lead to turn: ASSUMED 2.0, not in the datasheet (measure).
+  - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top,
+     envelope: {offset: {x: 0.0, y: 1.75}, body: {w: 7.95, d: 5.0, h: 6.6}, plug: {w: 5.8, d: 4.5, h: 8.6}, wire_bend: 2.0}}
   - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top, port: {x: 8.5, y: 2.49}}   # sealed path from the port hole to the case
   - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top, port: {x: 39.29, y: 2.8}}  # same gasket path; 30.8 mm from MK1
   - {ref: U6,  what: SHT40, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}
@@ -64,6 +69,13 @@ height_limits:
 # RIGHT, J2/J3 on the LEFT. Board (bx, by) -> stack (board.width/2 - bx, by - board.height/2).
 enclosure:
   mount: wall            # D4, settled 2026-12-09: flush wall slab, hangs on 2 keyholes
+  layout: beside         # beside = speaker beside the display (decision 0008, default). below = draft alternative (layouts.below)
+  layouts:               # per-layout values laid over the keys of this block; `beside` is the keys as written here
+    beside: {}
+    below:               # draft: speaker under the display, under the bottom LED run. ENCL_LAYOUT=below freecadcmd tools/mech_enclosure.py
+      speaker:
+        side: below      # lower left seen from the front, clear of the MK1/MK2 ducts
+        chamber: {w: 44.0, h: 38.0}   # inside; same 31 cc empty as the slab's 38 x 44, turned to fit the width
   wall: 1.6              # side, top, bottom walls
   front_wall: 2.0        # over the display; the glass sits against its inner face
   back_wall: 2.0         # back plate (separate part, carries the keyholes)

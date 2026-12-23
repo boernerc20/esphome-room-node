@@ -1,13 +1,60 @@
 # Enclosure notes (3D print)
 
-v1 = wall slab, [decision 0006](../docs/decisions/0006-enclosure-wall-mount.md). Model:
+v1 = wall slab, [decision 0008](../docs/decisions/0008-enclosure-wall-mount.md). Model:
 `mech/freecad/enclosure-v1.FCStd` / `.step`, built by `freecadcmd tools/mech_enclosure.py` from
-`mech/interface.yaml` (`enclosure:`). The script fails loudly on collisions with the stack, the
-speaker or the antenna keepout. Print files are in `mech/print/v1/`, already in print orientation.
+`mech/interface.yaml` (`enclosure:`). The script prints collisions with the stack, the
+speaker, the antenna keepout and the mated J2 plug. **Today it reports one: back plate × J2 plug**
+(see the decision). Print files are in `mech/print/v1/`, already in print orientation.
 
 **Orientation.** Seen from the **front**, the board is mirrored: USB-C, MK1 and the antenna side
 of the WROOM are on the **right**, and J2, J3 and the speaker are on the **left**. The left/right
 in `fixed_parts` and in the rev A notes below are seen from the parts side.
+
+## Draft layout: speaker below (`enclosure.layout: below`)
+
+`ENCL_LAYOUT=below freecadcmd tools/mech_enclosure.py` writes `enclosure-v1-below.*` and
+`mech/print/v1-below/`. 122.0 × 103.1 × 24.1 mm. The description below is the default slab; this
+draft differs as follows:
+
+- Speaker chamber 44 × 38 mm inside, lower left seen from the front, under the bottom LED run.
+- Mic ducts run down behind the display, pass under the LED channel floor and turn out to the
+  **front** face. The boots are L-shaped; put a second foam ring between each boot and the front wall.
+- J2 wire goes down through the chamber's top wall.
+- Back plate has 5 screws. Both keyholes are outside the speaker chamber (pitch 105.7 mm).
+- SHT40 inlet slots in the bottom wall are about 60 mm below U6 (slab: about 19 mm).
+
+| | slab (default) | below (draft) |
+|---|---|---|
+| Outer w × h | 161.6 × 63.5 mm | 122.0 × 103.1 mm |
+| Depth | 24.1 + 0.8 mm cap | 24.1 + 0.8 mm cap |
+| Chamber, net of the speaker model | 24.6 cc | 24.4 cc |
+| Collisions | J2 plug only | J2 plug only |
+| Mic duct MK1 / MK2 | 21 / 22 mm | 35 / 35 mm |
+| Speaker centre to mic outlet | 120 / 91 mm | 75 / 45 mm |
+| Print time (slicer estimate) | 2 h 28 min | 2 h 41 min |
+| Filament (slicer estimate) | 73 g | 83 g |
+
+Print estimate: Bambu Studio 2.6 command line, X2D 0.4 nozzle, 0.20 mm Standard defaults, no
+supports, PLA Basic (shell, back, one mic boot) and PETG Translucent (diffuser), Textured PEI,
+each part sliced alone. Not print-tested.
+
+Risk (estimate, both layouts): the mic duct is a resonator. As a plain closed tube, c / 4L gives
+about 4 kHz for the slab and 2.5 kHz for `below`, both in the voice band. Record through the
+printed boot before deciding.
+
+## Measurements needed
+
+| What | How | `mech/interface.yaml` |
+|---|---|---|
+| Active area position | Show a full-black screen. Calipers from the module PCB's left and right edges (not the FPC) to the black area: dx = (L − R) / 2. From bottom and top: dy = (B − T) / 2. Seen from the front | `enclosure.window.dx`, `dy` |
+| Active area size | Same screen, width and height | `enclosure.window.w`, `h` |
+| LED strip width | Calipers across the strip, with any coating. Must be ≤ 12 mm | `enclosure.led_channel.strip_w` |
+| LED pitch | Centre of LED 1 to centre of LED 11, divided by 10 | `enclosure.led_channel.pitch` |
+| LED strip height | Calipers, back of the tape to top of the LED | `enclosure.led_channel.strip_height` |
+| J2 plug and wire (if J2 stays top entry) | Plug in a crimped PHR-2 lead, bend it flat, measure from the board surface to the top of the wire. Wire bend = that minus 8.6 | `fixed_parts` J2 `envelope.plug.h`, `envelope.wire_bend` |
+| USB cable overmould | Calipers, width and height of the plug moulding on the cable you will use | `enclosure.usb_opening.w`, `h` |
+| Wall screws | Head and shank diameter | `enclosure.keyhole.head`, `shank` |
+| Foam on hand | Thickness, uncompressed | `enclosure.speaker.seal`, `enclosure.mic_boot.foam` |
 
 ## Parts
 

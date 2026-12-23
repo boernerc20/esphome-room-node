@@ -1,4 +1,4 @@
-# 0006 — Enclosure v1: flush wall slab, speaker beside the display, U-shaped LED strip (2026-12-09, SQU-8)
+# 0008 — Enclosure v1: flush wall slab, speaker beside the display, U-shaped LED strip (2026-12-09, SQU-8)
 
 **Decision (Chris, D4).**
 - **Mount: wall, flush.** The node hangs on two keyholes in the back plate. No stand.
@@ -21,13 +21,22 @@
 
 **Alternatives.**
 - Shelf wedge: easier, but Chris wants it on the wall.
-- Speaker below the display (about 113 × 100 mm): squarer, but the speaker sits right next to the
-  bottom-edge mic ports.
+- Speaker below the display: drafted as `enclosure.layout: below`, **122.0 × 103.1 × 24.1 mm** (the
+  earlier 113 × 100 estimate left out the side LED runs). Not chosen; the slab stays the default.
+  It is 40 mm narrower and 40 mm taller. The mic ducts turn out to the front face (35 mm long,
+  against 21) and the speaker is 75 mm from the MK1 outlet (against 120).
 - Speaker behind the stack (about 38 mm deep): sound would fire into the wall.
 - Full LED ring with a top run: puts strip copper 6 mm in front of the antenna.
 - Heat-set inserts in front bosses for the display: M2 M-F standoffs (Würth 971080244) have a 6 mm
   male thread, which needs more plastic than the 2 mm front wall gives. DigiKey search found no
   plain M2 spacers in stock for a through-screw.
+
+**Open problem: the J2 plug hits the back plate (both layouts).** J2 (B2B-PH-SM4-TB, top entry) is
+8.6 mm with the PHR-2 plug in (JST PH datasheet), and the back plate is 7.4 mm from the board. The
+board STEP has no model for J2, so the first collision check missed it. A pocket in the 2 mm back
+plate is not enough: clearing the plug alone leaves 0.5 mm of wall and no room for the wire. Options:
+side-entry S2B-PH-SM4-TB (5.5 mm, a board change), a case 1.6 mm deeper (3.6 mm with 2 mm assumed
+for the wire bend; `back_air` 2.0 / 3.6, both collision-free), or solder the leads to the J2 pads.
 
 **Open (TBD, Chris measures).**
 - Active-area offset from the glass centre (`window.dx/dy`, now 0/0).

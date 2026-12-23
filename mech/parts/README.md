@@ -55,4 +55,4 @@ It was swapped for 5.4 mm SMD caps (requirements D5).
 | — | Closed-cell foam 1.5 mm, rubber 0.5 mm | Chamber seal, mic port rings, clamp-post pads (`mech/enclosure-notes.md`) |
 
 DigiKey: Würth 970080244 (M2 × 8 F-F brass hex, 732-12836-ND, $0.62 each at 1). The enclosure
-clamps the stack from behind, so no inserts are needed (decision 0006).
+clamps the stack from behind, so no inserts are needed (decision 0008).
