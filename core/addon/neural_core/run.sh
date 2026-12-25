@@ -21,17 +21,20 @@ take_secret() {
     fi
 }
 
-# The newest credential wins: pasting one kind drops the other.
-if take_secret 'anthropic_api_key'; then rm -f "${SECRETS}/claude_oauth_token"; fi
+# The newest credential wins: pasting one kind drops the other. If both are pasted at once, the
+# API key wins (it is taken last).
 if take_secret 'claude_oauth_token'; then rm -f "${SECRETS}/anthropic_api_key"; fi
+if take_secret 'anthropic_api_key'; then rm -f "${SECRETS}/claude_oauth_token"; fi
 take_secret 'ha_mcp_token' || true
 
-if [ -s "${SECRETS}/claude_oauth_token" ]; then
-    export CLAUDE_CODE_OAUTH_TOKEN="$(cat "${SECRETS}/claude_oauth_token")"
-elif [ -s "${SECRETS}/anthropic_api_key" ]; then
+if [ -s "${SECRETS}/anthropic_api_key" ]; then
     export ANTHROPIC_API_KEY="$(cat "${SECRETS}/anthropic_api_key")"
+    bashio::log.info "Claude auth: API key, billed per request."
+elif [ -s "${SECRETS}/claude_oauth_token" ]; then
+    export CLAUDE_CODE_OAUTH_TOKEN="$(cat "${SECRETS}/claude_oauth_token")"
+    bashio::log.info "Claude auth: subscription token (advanced)."
 else
-    bashio::exit.nok "Set claude_oauth_token (from 'claude setup-token') or anthropic_api_key."
+    bashio::exit.nok "Set anthropic_api_key (see the Documentation tab)."
 fi
 
 export MODEL="$(bashio::config 'model')"

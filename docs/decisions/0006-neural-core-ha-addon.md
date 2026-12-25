@@ -29,10 +29,19 @@ one set of MCP servers for every room.
 **Open items.**
 
 - ~~**STT on the HA box.**~~ Settled by [0007](0007-stt-on-ha-box.md).
-- **Customer auth.** As far as we know, a sold product can't offer claude.ai login without
-  Anthropic's approval. The add-on ships with API-key mode; customer subscription login waits for
-  Anthropic's answer (SQU-20). Product tiers: 1) HA local intents, no account; 2) API key;
-  3) the customer's own Claude login, if approved.
+- **Customer auth** (SQU-20, 2026-12-23). The add-on uses the customer's own API key. Product tiers:
+  1) HA local intents, no account; 2) API key; 3) the customer's own Claude login, only if Anthropic
+  approves. Anthropic's [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance),
+  read on that date, says:
+  - A product may preinstall the unmodified Claude Code binary if the seller agrees to the Commercial
+    Terms, leaves its sign-in methods intact, and doesn't pay for, resell or intermediate usage. Each
+    user brings their own API key or plan.
+  - Developers may not offer claude.ai login in their own application, or "collect, store, or
+    intermediate Claude.ai credentials or session tokens". So the add-on's pasted-token option can't
+    be a customer feature as built. It stays hidden, for the developer's own install.
+  - An end user signing in to the unmodified binary with their own subscription is allowed, also where
+    a platform hosts it. Whether an add-on on the customer's own box counts, and how that sign-in may
+    look, is the question put to Anthropic.
 - ~~**Supervisor token and HA MCP.**~~ Works: `http://supervisor/core/api/mcp` accepts `SUPERVISOR_TOKEN`
   (SQU-18, 2026-12-21, [`bringup/neural-core-addon.md`](../../bringup/neural-core-addon.md)).
 

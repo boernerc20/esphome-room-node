@@ -47,7 +47,7 @@ routed and DRC-clean. v1 = Rev A + the changes below. That is days of work, not 
 - Log every Assist run with `tools/neural_runlog.py` and get a baseline mishear and false-wake rate.
 - Tune against that baseline: wake-word cutoff, mic gain, STT model on the Neural Core.
 - Neural Core agent (SQU-16, homelab): HA local intents first, everything else falls through to headless Claude Code on jarvis-node ([`core/bridge/`](../core/bridge/)).
-  **Product note:** this uses Chris's claude.ai subscription login and can't ship on a sold node. A sold node needs its own agent backend (API key or local), which is still open.
+  **Product note:** the jarvis-node bridge uses Chris's own claude.ai subscription. A sold node uses the Neural Core HA add-on with the customer's own API key (SQU-20, [0006](decisions/0006-neural-core-ha-addon.md)); HA's local intents work with no account.
 - Measure the speaker-to-mic leak while audio is playing. That sets how hard the enclosure isolation and the mic-2 option need to work.
 
 ## Constraints
