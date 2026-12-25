@@ -36,6 +36,7 @@ routed and DRC-clean. v1 = Rev A + the changes below. That is days of work, not 
 - ~~D1~~ **Settled 2026-12-07:** the Rev A project is the single working copy in `hw/neural-node/`. Chris's Nov 4 practice redraw is kept outside the repo in `~/projects/kicad-practice/`.
 - ~~D2~~ **Settled 2026-12-07:** add the MK2 footprint.
 - ~~D3~~ **Settled 2026-12-07:** keep the Waveshare 2.9" e-paper V2. The board is designed around its STEP (`mech/parts/`). Hole pattern confirmed, 8 mm M2 standoffs.
+- ~~D4~~ **Settled 2026-12-09:** enclosure is a **flush wall slab**, speaker front-firing beside the display (J2 side), WS2812B strip in a U-channel round the display, with no top run because of the antenna ([0006](decisions/0006-enclosure-wall-mount.md), SQU-8). 161.6 × 63.5 × 24.1 mm. TBD: window offset, strip width and pitch.
 - ~~D7~~ **Settled 2026-12-09:** all parts from DigiKey ([0005](decisions/0005-digikey-sourcing.md)). Every populated symbol has `MPN` and `DigiKey` fields; `tools/buy_list.py` writes `build/buy/digikey.csv`. Firmware is not checked on a breadboard first; the ICS-43434 and SHT40 are first tested at bring-up.
 - ~~D6~~ **Settled 2026-12-09:** mic = TDK ICS-43434 for MK1/MK2 ([0004](decisions/0004-ics43434.md), SQU-6). PCB needs *Update from Schematic* (footprint swap, pads identical).
 - ~~D5~~ **Settled 2026-12-07: low-profile bulk caps** for a thinner node. C30 (1000 µF, 10 × 16 THT) becomes C30 + C32, 2 × 220 µF 10 V SMD 6.3 × 5.4 mm (KNSCHA RVT220UF10V67RV0037, LCSC C2833309). C20 (470 µF, 8 × 11.5 THT) becomes 1 × the same part.

@@ -50,6 +50,9 @@ It was swapped for 5.4 mm SMD caps (requirements D5).
 |---|---|---|
 | 4 | M2 × 8 mm hex standoff, female-female (brass or nylon) | Between the display and our board. Not M2.5: the display holes are Ø2.0 |
 | 8 | M2 × 4 mm screw | 4 through the display, 4 through our board |
-| 4 | M2 × 6 mm screw (+ 4 M2 heat-set inserts, or self-tap into plastic) | Speaker to the case |
+| 4 | M2 × 6 mm self-tapping screw | Speaker to the case (pilot holes in the baffle pad) |
+| 4 | M2 × 8 mm self-tapping screw, countersunk | Back plate to the shell corner bosses |
+| — | Closed-cell foam 1.5 mm, rubber 0.5 mm | Chamber seal, mic port rings, clamp-post pads (`mech/enclosure-notes.md`) |
 
-Option for production: print the display posts into the case with M2 heat-set inserts, and keep standoffs only between the display and the board.
+DigiKey: Würth 970080244 (M2 × 8 F-F brass hex, 732-12836-ND, $0.62 each at 1). The enclosure
+clamps the stack from behind, so no inserts are needed (decision 0006).
