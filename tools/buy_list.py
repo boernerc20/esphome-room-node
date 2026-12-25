@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as d:
     subprocess.run(['kicad-cli', 'sch', 'export', 'bom', os.path.abspath(sch), '-o', out,
                     '--fields', 'Reference,Value,Footprint,DigiKey,MPN,${QUANTITY},${DNP}',
                     '--labels', 'Refs,Value,Footprint,DigiKey,MPN,Qty,DNP',
-                    '--group-by', 'DigiKey,${DNP}', '--ref-range-delimiter', ''],
+                    '--group-by', 'DigiKey' if with_dnp else 'DigiKey,${DNP}', '--ref-range-delimiter', ''],
                    check=True, capture_output=True)
     rows = list(csv.DictReader(open(out)))
 

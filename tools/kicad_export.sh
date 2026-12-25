@@ -31,7 +31,9 @@ fi
 
 if [[ $mode == fab ]]; then
   tmp=$(mktemp -d)
-  kicad-cli pcb export gerbers "$pcb" -o "$tmp/" >/dev/null
+  # Fab layers only (no Fab/Courtyard/User), zones refilled so a stale fill can't ship.
+  kicad-cli pcb export gerbers "$pcb" -o "$tmp/" --check-zones \
+    --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts >/dev/null
   kicad-cli pcb export drill "$pcb" -o "$tmp/" --excellon-separate-th >/dev/null
   (cd "$tmp" && zip -q "$OLDPWD/$out/fab/$name-$rev-gerbers.zip" ./*)
   rm -rf "$tmp"
