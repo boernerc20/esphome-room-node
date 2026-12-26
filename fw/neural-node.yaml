@@ -21,6 +21,99 @@ globals:
     type: bool
     restore_value: false
     initial_value: 'false'
+  # The ring is also the user's lamp. While the firmware shows status on it
+  # (ring_held), ring_user keeps what the user had; see the ring_* scripts.
+  - id: ring_held
+    type: bool
+    initial_value: 'false'
+  - id: ring_writing
+    type: bool
+    initial_value: 'false'
+  - id: ring_user
+    type: esphome::light::LightColorValues
+  - id: ring_user_effect
+    type: std::string
+  - id: ring_shown
+    type: esphome::light::LightColorValues
+  - id: ring_shown_effect
+    type: std::string
+  # Set once the confirm() prompt has played; a press only counts after that.
+  - id: confirm_heard
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+script:
+  # Every status display goes through here. Saves the user's state only on the first
+  # one, so a later stage or a back-to-back turn never saves an animation.
+  # red < 0 leaves the colour alone (the effects pick their own).
+  # Brightness is 99%: no HA brightness step equals it, so "set the ring to 100%"
+  # during a turn still shows up as a change in on_state.
+  - id: ring_status
+    parameters:
+      effect: string
+      red: float
+      green: float
+      blue: float
+    then:
+      - lambda: |-
+          if (!id(ring_held)) {
+            id(ring_user) = id(ring).remote_values;
+            id(ring_user_effect) = id(ring).get_effect_name().str();
+            id(ring_held) = true;
+          }
+          auto call = id(ring).turn_on();
+          call.set_brightness(0.99f);
+          call.set_effect(effect);
+          if (red >= 0.0f) call.set_rgb(red, green, blue);
+          id(ring_writing) = true;
+          call.perform();
+          id(ring_writing) = false;
+          id(ring_shown) = id(ring).remote_values;
+          id(ring_shown_effect) = id(ring).get_effect_name().str();
+  - id: ring_restore
+    then:
+      - lambda: |-
+          const auto &user = id(ring_user);
+          id(ring_held) = false;
+          auto call = id(ring).make_call();
+          call.set_state(user.is_on());
+          call.set_brightness(user.get_brightness());
+          call.set_color_brightness(user.get_color_brightness());
+          call.set_rgb(user.get_red(), user.get_green(), user.get_blue());
+          if (user.is_on()) call.set_effect(id(ring_user_effect));
+          call.perform();
+  # Holds the red error flash for 500 ms before the interval may restore.
+  - id: ring_error_hold
+    mode: restart
+    then:
+      - delay: 500ms
+  # confirm() (see "text:" below): opens the press window once the prompt has played.
+  - id: confirm_window
+    mode: restart
+    then:
+      - lambda: 'id(confirm_heard) = false;'
+      - wait_until:
+          condition:
+            media_player.is_announcing: node_media
+          timeout: 20s
+      - if:
+          condition:
+            media_player.is_announcing: node_media
+          then:
+            - wait_until:
+                condition:
+                  not:
+                    media_player.is_announcing: node_media
+                timeout: 45s
+            - delay: 500ms
+            - lambda: 'id(confirm_heard) = true;'
+            - script.execute: {id: ring_status, effect: "Confirm", red: -1.0, green: 0.0, blue: 0.0}
+            # Longer than the server's longest wait (60 s), in case the server has gone away.
+            - delay: 90s
+      - text.set:
+          id: confirm_request
+          value: ""
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -171,16 +264,9 @@ switch:
       - micro_wake_word.stop:
       - voice_assistant.stop:
       - microphone.mute: mic
-      - light.turn_on:
-          id: ring
-          brightness: 100%
-          effect: "None"
-          red: 12%
-          green: 0%
-          blue: 0%
+      - script.execute: {id: ring_status, effect: "None", red: 0.12, green: 0.0, blue: 0.0}
     turn_off_action:
       - microphone.unmute: mic
-      - light.turn_off: ring
       - if:
           condition:
             api.connected:
@@ -206,8 +292,29 @@ light:
     color_correct: [50%, 50%, 50%]
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
-    # Every status turn_on sets brightness: 100%. The effects only write colours, so a
-    # brightness left low from HA or voice ("set the ring light to 20%") hid them (SQU-15).
+    # Every status display sets its own brightness (ring_status). The effects only write
+    # colours, so a brightness left low from HA or voice hid them (SQU-15).
+    # A change from HA or voice while status is showing replaces that part of the saved
+    # state, so "turn the ring blue" or "off" survives the end of the turn.
+    on_state:
+      - lambda: |-
+          if (!id(ring_held) || id(ring_writing)) return;
+          const auto &now = id(ring).remote_values;
+          const auto &shown = id(ring_shown);
+          auto &user = id(ring_user);
+          const std::string effect = id(ring).get_effect_name().str();
+          user.set_state(now.get_state());
+          if (now.get_brightness() != shown.get_brightness()) user.set_brightness(now.get_brightness());
+          if (now.get_red() != shown.get_red() || now.get_green() != shown.get_green() ||
+              now.get_blue() != shown.get_blue() || now.get_color_brightness() != shown.get_color_brightness()) {
+            user.set_red(now.get_red());
+            user.set_green(now.get_green());
+            user.set_blue(now.get_blue());
+            user.set_color_brightness(now.get_color_brightness());
+          }
+          if (effect != id(ring_shown_effect)) id(ring_user_effect) = effect;
+          id(ring_shown) = now;
+          id(ring_shown_effect) = effect;
     effects:
       # Listening — breathing blue
       - addressable_lambda:
@@ -234,6 +341,14 @@ light:
               b *= 0.55f;
             }
             pos = (pos + 1) % n;
+      # Confirm — blinking magenta: press the button to allow what was just said
+      - addressable_lambda:
+          name: "Confirm"
+          update_interval: 500ms
+          lambda: |-
+            static bool on = false;
+            on = !on;
+            it.all() = on ? Color(180, 0, 180) : Color(20, 0, 20);
       # Speaking — pulsing green
       - addressable_lambda:
           name: "Speaking"
@@ -274,35 +389,79 @@ micro_wake_word:
           - logger.log:
               format: "Wake word detected: %s"
               args: [wake_word.c_str()]
-          - light.turn_on:
-              id: ring
-              brightness: 100%
-              effect: "Listening"
+          - script.execute: {id: ring_status, effect: "Listening", red: -1.0, green: 0.0, blue: 0.0}
           - voice_assistant.start:
               wake_word: !lambda return wake_word;
+
+# confirm() from the voice MCP server (SQU-17, core/addon/neural_core/voice_mcp.py). The server
+# writes a random code to "Confirm request" and speaks the action; a press of the VA button after
+# that publishes the code on "Confirmed". The server finds both by these names: don't rename them.
+text:
+  - platform: template
+    id: confirm_request
+    name: "Confirm request"
+    mode: text
+    optimistic: true
+    max_length: 32
+    initial_value: ""
+    entity_category: diagnostic
+    set_action:
+      - if:
+          condition:
+            lambda: 'return !x.empty();'
+          then:
+            - script.execute: confirm_window
+          else:
+            - lambda: 'id(confirm_heard) = false;'
+            - script.stop: confirm_window
+            # Muted: back to red. Otherwise the ring interval gives the user's state back.
+            - if:
+                condition:
+                  switch.is_on: mic_muted
+                then:
+                  - script.execute: {id: ring_status, effect: "None", red: 0.12, green: 0.0, blue: 0.0}
 
 button:
   - platform: safe_mode
     name: "Restart in Safe Mode"
 
 binary_sensor:
+  # GPIO0 is pulled up and the button shorts it to ground: inverted, so "pressed" is on.
   - platform: gpio
     pin:
       number: GPIO0
       mode: INPUT_PULLUP
+      inverted: true
     name: "VA Button"
     on_press:
       - if:
           condition:
-            and:
-              - switch.is_off: mic_muted
-              - not:
-                  voice_assistant.is_running:
+            lambda: 'return !id(confirm_request).state.empty();'
           then:
-            - logger.log: "VA Button pressed"
-            - logger.log: "MWW: stopping"
-            - micro_wake_word.stop:
-            - voice_assistant.start:
+            # A confirmation is waiting: the press answers it and starts no voice turn.
+            - if:
+                condition:
+                  lambda: 'return id(confirm_heard);'
+                then:
+                  - logger.log: "VA Button: confirmed"
+                  - lambda: |-
+                      id(confirm_heard) = false;
+                      id(confirmed).publish_state(id(confirm_request).state);
+                  - text.set:
+                      id: confirm_request
+                      value: ""
+          else:
+            - if:
+                condition:
+                  and:
+                    - switch.is_off: mic_muted
+                    - not:
+                        voice_assistant.is_running:
+                then:
+                  - logger.log: "VA Button pressed"
+                  - logger.log: "MWW: stopping"
+                  - micro_wake_word.stop:
+                  - voice_assistant.start:
 
 voice_assistant:
   id: va
@@ -335,11 +494,6 @@ voice_assistant:
     - voice_assistant.stop:
     - logger.log: "MWW: stopping"
     - micro_wake_word.stop:
-    - if:
-        condition:
-          switch.is_off: mic_muted
-        then:
-          - light.turn_off: ring
 
   on_listening:
     - logger.log: "VA: Listening"
@@ -347,10 +501,7 @@ voice_assistant:
         condition:
           switch.is_off: mic_muted
         then:
-          - light.turn_on:
-              id: ring
-              brightness: 100%
-              effect: "Listening"
+          - script.execute: {id: ring_status, effect: "Listening", red: -1.0, green: 0.0, blue: 0.0}
 
   on_stt_end:
     - logger.log: "VA: Thinking"
@@ -358,10 +509,7 @@ voice_assistant:
         condition:
           switch.is_off: mic_muted
         then:
-          - light.turn_on:
-              id: ring
-              brightness: 100%
-              effect: "Thinking"
+          - script.execute: {id: ring_status, effect: "Thinking", red: -1.0, green: 0.0, blue: 0.0}
 
   on_tts_start:
     - logger.log: "VA: Speaking"
@@ -369,10 +517,7 @@ voice_assistant:
         condition:
           switch.is_off: mic_muted
         then:
-          - light.turn_on:
-              id: ring
-              brightness: 100%
-              effect: "Speaking"
+          - script.execute: {id: ring_status, effect: "Speaking", red: -1.0, green: 0.0, blue: 0.0}
     - logger.log: "MWW: stopping"
     - micro_wake_word.stop:
 
@@ -385,7 +530,6 @@ voice_assistant:
         condition:
           switch.is_off: mic_muted
         then:
-          - light.turn_off: ring
           - lambda: 'id(mww_pending) = true;'
 
   on_error:
@@ -398,23 +542,33 @@ voice_assistant:
         condition:
           switch.is_off: mic_muted
         then:
-          - light.turn_on:
-              id: ring
-              brightness: 100%
-              effect: "None"
-              red: 100%
-              green: 0%
-              blue: 0%
+          - script.execute: {id: ring_status, effect: "None", red: 1.0, green: 0.0, blue: 0.0}
+          - script.execute: ring_error_hold
           - delay: 500ms
           - if:
               condition:
                 switch.is_off: mic_muted
               then:
-                - light.turn_off: ring
                 - logger.log: "MWW: starting"
                 - micro_wake_word.start:
 
 interval:
+  # Give the ring back once nothing needs it. Polled rather than hung off on_end:
+  # for an announcement on_end fires as playback starts, and this also covers
+  # errors, disconnects, mute and a stopped pipeline.
+  - interval: 200ms
+    then:
+      - if:
+          condition:
+            lambda: 'return id(ring_held) && !id(mic_muted).state && !id(va).is_running() && !id(ring_error_hold).is_running() && !id(confirm_window).is_running();'
+          then:
+            - script.execute: ring_restore
+      # A voice turn or mute during a confirm took the ring: show that a press still counts.
+      - if:
+          condition:
+            lambda: 'return id(confirm_heard) && id(ring_shown_effect) != "Confirm" && !id(va).is_running() && !id(ring_error_hold).is_running();'
+          then:
+            - script.execute: {id: ring_status, effect: "Confirm", red: -1.0, green: 0.0, blue: 0.0}
   - interval: 500ms
     then:
       - if:
@@ -491,6 +645,10 @@ sensor:
     update_interval: 60s
 
 text_sensor:
+  - platform: template
+    id: confirmed
+    name: "Confirmed"
+    entity_category: diagnostic
   # Rev A PCB only; GPIO1 floats on the breadboard (see ADC sensor above).
   - platform: template
     id: usb_source
