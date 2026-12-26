@@ -36,17 +36,24 @@ about 3 in 87 are real mishears; it never ran a wrong local action. Whisper on t
 
 **Hardware impact.** None.
 
-## Proposed update (SQU-21, 2026-12-23): not accepted, Chris decides
+## Update (SQU-21): keep Fluid Speech Pro (Chris, 2026-12-25)
 
-The decision above stands until then. Numbers: [`bringup/stt-ab.md`](../../bringup/stt-ab.md), SQU-21.
+**The decision above stands.** Qwen3-ASR was the only candidate that came close to jarvis-node's accuracy, and it is
+too slow on the Pi. Measured on the Pi 5, 145 clips ([`bringup/stt-ab.md`](../../bringup/stt-ab.md), SQU-21):
 
-1. **No name prompt on the customer box, with any model.** It did not improve same-action on 0.6B, gave 1.7B 2 clips
-   that made-up names gave too, and made Qwen recite the list on up to 9 of 145 clips.
-2. **Keep Fluid Speech Pro.** Measured on the Pi 5 (2026-12-25): Qwen3-ASR 1.7B is near jarvis-node (92 % vs 95 %,
-   0 wrong) but takes 2.0 s p50 / 3.9 s p90 against a 1.5 s p50 target, needs 2.6 GB of RAM (so not a 4 GB box as
-   specified above) and ran past 82 C on back-to-back decoding. 0.6B fits the target (1.1 s) but gains only 3 clips
-   in 87 (84 % vs 80 %) for 2.4x the wait.
-3. **Open 1.7B again only if** the Whisper app gains a `qwen3-asr` option and streaming is measured to bring the wait
-   under 1.5 s, or the customer box is faster than a Pi 5.
-4. **Offer the `beam_size` fix upstream** (draft in `stt-ab.md`). It is worth 4 clips in 87 at about twice the
-   decode time.
+| | Same action (0 wrong for all) | p50 / p90 | Peak RAM |
+|---|---|---|---|
+| Fluid Speech Pro, greedy | 80 % | 0.45 / 1.02 s | 1.18 GB |
+| Qwen3-ASR 0.6B | 84 % | 1.09 / 2.16 s | 1.58 GB |
+| Qwen3-ASR 1.7B | 92 % | 1.99 / 3.93 s | 2.58 GB |
+
+- **1.7B** misses the 1.5 s p50 target, needs too much RAM for a 4 GB box, and ran past 82 C on back-to-back decoding.
+- **0.6B** meets the target but gains only 3 clips in 87 for 2.4x the wait.
+- A prompt with the home's device names is no way around this: it did not improve 0.6B, a made-up home's names helped
+  1.7B about as much as the real ones, and Qwen recited the list on up to 9 of 145 clips.
+
+**Look at 1.7B again only if** the Whisper app gains a `qwen3-asr` option and streaming is measured to bring the wait
+under 1.5 s, or the customer box is faster than a Pi 5.
+
+**Still open.** Offering the `beam_size` fix for Fluid Speech Pro upstream (draft in `stt-ab.md`, not posted): 4 more
+clips in 87 at about twice the decode time; not timed on a Pi.
