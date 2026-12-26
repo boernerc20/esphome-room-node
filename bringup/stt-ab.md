@@ -271,8 +271,9 @@ The 130 clips under 8 s (79 with a local action):
 
 ## SQU-21: Qwen3-ASR, and what a name prompt does (2026-12-23)
 
-**Qwen3-ASR-1.7B with no name prompt is the only candidate that gets close to jarvis-node: 92 % same action, 0 wrong.
-The name prompt does not help, and it makes Qwen recite the prompt. Nothing was run on the Pi.**
+**Qwen3-ASR-1.7B with no name prompt is the only candidate that gets close to jarvis-node: 92 % same action, 0 wrong,
+on the Pi too. It is too slow there: 2.0 s p50 against a 1.5 s target (Pi timing added 2026-12-25). The name prompt does
+not help, and it makes Qwen recite the prompt.**
 
 `tools/stt_qwen.py` on jarvis-node (bench dir `/mnt/ai/apps/stt-bench-qwen`), in-process with wyoming-faster-whisper's
 own transcriber and name-prompt code, on the 145 SQU-14 clips (87 with a local action). Library 3.13.0 and 3.10.0:
@@ -314,31 +315,46 @@ A list with none of the home's names helps almost as much (it shares words like 
 is mostly general vocabulary, not the names. On unfamiliar names, Qwen 1.7B without a prompt is only a little ahead of
 Fluid Speech Pro (32 vs 29): **its 92 % on the real clips is evidence about this home's kind of names, not every home's.**
 
-### Speed (jarvis-node, idle, 4 threads, 130 clips under 8 s)
+### Speed and accuracy on the Pi 5 (measured 2026-12-25)
 
-| Config | p50 ms | p90 ms | Pi 5 p50, estimate |
+A temporary local app, `tools/stt_pi_app/`, on the official Whisper app image (3.10.0), timing the server's own
+transcriber classes on the same 145 clips (633 s of audio), 4 threads, no prompt, one model at a time, niced. Time =
+audio file in to text out. The live apps, including Whisper with Fluid Speech Pro loaded, kept running. Chris approved
+the install; the app, its image, models and the copied recordings were removed afterwards.
+
+| | Fluid Speech Pro (greedy) | Qwen3-ASR 0.6B | Qwen3-ASR 1.7B |
 |---|---|---|---|
-| Fluid Speech Pro, greedy | 215–217 | 353–355 | 0.41 s (measured, SQU-19) |
-| Fluid Speech Pro, beam 4 | 428 | 726 | ~0.8 s |
-| Qwen3-ASR 0.6B, no prompt | 440–460 | 612–629 | ~0.9 s |
-| Qwen3-ASR 0.6B, home prompt | 464 | 678 | ~0.9 s |
-| Qwen3-ASR 1.7B, no prompt | 940 | 1323 | ~1.8 s |
+| p50 / p90, all 145 clips | 0.45 / 1.02 s | 1.09 / 2.16 s | **1.99 / 3.93 s** |
+| p50 / p90, 130 clips under 8 s | 0.43 / 0.70 s | 1.04 / 1.60 s | 1.95 / 2.98 s |
+| p50 / p90, 99 clips under 4 s | 0.39 / 0.49 s | 0.93 / 1.22 s | 1.67 / 2.23 s |
+| Slowest clip | 2.1 s | 6.2 s | 37 s |
+| Real-time factor (total decode / total audio) | 0.13 | 0.30 | 0.59 |
+| Model load | 11.7 s | 7.3 s | 30.1 s |
+| Peak RAM (process) | 1.18 GB | 1.58 GB | 2.58 GB |
+| Lowest free RAM on the box | 3.6 GB | 3.3 GB | 2.4 GB |
+| Hottest | 74 C | 77 C | over 82 C |
+| Same action / wrong (87 clips) | 80 % (70) / 0 | 84 % (73) / 0 | **92 % (80) / 0** |
+| Words differ from jarvis-node, same library (of 145) | 5 | 9 | 9 |
+| Clips whose local action differs from jarvis-node | 2 | 1 | 2 |
 
-The Pi column is **an estimate**: the jarvis-node ratio to Fluid Speech Pro times the Pi's 0.41 s. Upstream's own Pi 5
-figures (not ours) are 1.10 s for a 3.1 s command on 0.6B, and about twice that for 1.7B, so 1.7B is probably over
-the 1.5 s p50 target. Upstream also gives 2.5 GB RAM for 1.7B (1.4–1.6 GB for 0.6B), against 1.15 GB for Fluid Speech Pro
-today. `--qwen3-asr-streaming` and `--vad-clip` could cut the wait; neither was tested.
+- **1.7B misses the 1.5 s p50 target**, also on the short commands.
+- **Heat:** decoding back to back, 1.7B passed 82 C after 119 clips and the test's watchdog stopped it. The other 26
+  clips, the load time and the peak RAM come from a second start after cooling (55 C). The CPU stayed at 2.4 GHz at
+  the 10th percentile wherever it was recorded, which does not include the 119-clip run. No undervoltage. Single
+  commands would heat the box far less.
+- **RAM:** nothing ran short, but the Pi had 0.5 GB in swap afterwards (none before). The app config has no memory
+  limit; the watchdog would have stopped below 1.2 GB free.
+- HA's API answered throughout (checked every 10 s, slowest reply 1.1 s).
+- jarvis-node reference: Fluid Speech Pro greedy 68/87; Qwen with library 3.13.0 73/87 (0.6B) and 79/87 (1.7B), with
+  3.10.0 72/87 and 80/87. Accuracy carries over to the Pi to within 2 clips.
+- Fluid Speech Pro with beam search was not timed on the Pi: **estimate** 0.8 s p50, from the jarvis-node ratio
+  (215 to 428 ms, 4 threads).
+- Streaming (`--qwen3-asr-streaming`) and `--vad-clip` were not tested. Upstream reports that they cut the wait after
+  the user stops speaking; whether that brings 1.7B under 1.5 s on a Pi is unknown.
 
-### Why the Pi was not timed
-
-The Whisper add-on ships the Qwen3-ASR code, but its `stt_library` option does not list `qwen3-asr`, so no option
-selects it. Its options were only read, not changed. Ways to get a Pi number, least invasive first (Chris decides):
-
-1. A local app on the HA box that is only a `config.yaml`: the official image `ghcr.io/home-assistant/app-whisper:3.10.0`
-   with `qwen3-asr` added to the `stt_library` list, on another port, in no pipeline. It installs a new app on the live
-   box; uninstall afterwards. No build, no protection mode change. Untried.
-2. Ask `home-assistant/app-whisper` to add `qwen3-asr` to that list, and wait for a release.
-3. SSH with protection mode off and `docker run`. More invasive; not recommended.
+To repeat: copy `tools/stt_pi_app/` to `/addons/squ21_stt_test/` on the HA box, put `manifest.json`
+(`[{"wav": name, "dur": seconds}]`) and `wav/` in `/share/squ21/`, then `ha store reload`, install and start
+`local_squ21_stt_test`, read its log, uninstall it and delete both folders.
 
 ### Upstream draft: `beam_size` for Fluid Speech Pro (not posted, needs Chris's OK)
 
@@ -352,7 +368,7 @@ Repo `rhasspy/wyoming-faster-whisper`. Still true in 3.13.0; no existing issue o
 >
 > On 145 recorded voice commands from one home (int8 model, sherpa-onnx 2.0.4), beam 4 lowered word error rate on
 > clips under 8 s from 12.7 % to 8.8 %, and 72 instead of 68 of 87 commands matched the right intent. Decode time
-> roughly doubled (p50 215 → 428 ms, i9-9900K, 4 threads). Not timed on a Pi.
+> roughly doubled (p50 215 → 428 ms, i9-9900K, 4 threads). Beam search was not timed on a Pi.
 >
 > The fix passes `beam_size` to the constructor, as the streaming class does. Note that `--beam-size 0` (auto) resolves
 > to 5 on x86 and 1 on ARM, so this would turn beam search on by default on x86. If that is unwanted, beam search

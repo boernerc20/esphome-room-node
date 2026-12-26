@@ -42,10 +42,11 @@ The decision above stands until then. Numbers: [`bringup/stt-ab.md`](../../bring
 
 1. **No name prompt on the customer box, with any model.** It did not improve same-action on 0.6B, gave 1.7B 2 clips
    that made-up names gave too, and made Qwen recite the list on up to 9 of 145 clips.
-2. **Keep Fluid Speech Pro for now.** Qwen3-ASR 0.6B is no better than Fluid Speech Pro with beam search (83 %), and
-   the add-on cannot run either of the Qwen models today.
-3. **Time Qwen3-ASR 1.7B and 0.6B on the Pi 5** with a throwaway local app (official image, one extra option value).
-   1.7B is the only candidate near jarvis-node (92 % vs 95 %, 0 wrong), but is estimated at ~1.8 s p50 against a
-   1.5 s target, and 2.5 GB RAM. If it is too slow, stay on Fluid Speech Pro.
+2. **Keep Fluid Speech Pro.** Measured on the Pi 5 (2026-12-25): Qwen3-ASR 1.7B is near jarvis-node (92 % vs 95 %,
+   0 wrong) but takes 2.0 s p50 / 3.9 s p90 against a 1.5 s p50 target, needs 2.6 GB of RAM (so not a 4 GB box as
+   specified above) and ran past 82 C on back-to-back decoding. 0.6B fits the target (1.1 s) but gains only 3 clips
+   in 87 (84 % vs 80 %) for 2.4x the wait.
+3. **Open 1.7B again only if** the Whisper app gains a `qwen3-asr` option and streaming is measured to bring the wait
+   under 1.5 s, or the customer box is faster than a Pi 5.
 4. **Offer the `beam_size` fix upstream** (draft in `stt-ab.md`). It is worth 4 clips in 87 at about twice the
    decode time.
