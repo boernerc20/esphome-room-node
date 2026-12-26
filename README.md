@@ -25,7 +25,7 @@ Workflow and gates: [`CLAUDE.md`](CLAUDE.md).
 ## Flash
 
 1. Copy `fw/secrets.yaml.example` to `fw/secrets.yaml` and fill it in. Git ignores it.
-2. `esphome run fw/neural-node.yaml`: USB the first time, then OTA (192.168.1.50).
+2. `esphome run fw/neural-node.yaml`: USB the first time, then OTA (192.168.1.50). That builds the prototype (AHT20); for a v1 board add `-s th_sensor sht40`.
 3. Home Assistant finds the node. Assign an Assist pipeline under **Settings → Voice assistants**.
 
 ## Check the hardware

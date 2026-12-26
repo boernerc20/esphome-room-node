@@ -35,7 +35,7 @@ LINES = [
     ('R30', 'Yageo RC0603FR-07470RL', '311-470HRCT-ND'),
     ('R40,R41', 'Yageo RC0603FR-074K7L', '311-4.70KHRCT-ND'),
     ('J1', 'GCT USB4085-GF-A', '2073-USB4085-GF-ACT-ND'),
-    ('J2', 'JST B2B-PH-SM4-TB(LF)(SN)', '455-B2B-PH-SM4-TBCT-ND'),
+    ('J2', 'JST S2B-PH-SM4-TB(LF)(SN)', '455-S2B-PH-SM4-TBCT-ND'),
     ('J3', 'JST S8B-PH-SM4-TB(LF)(SN)', '455-S8B-PH-SM4-TBCT-ND'),
     ('J4', 'JST S3B-XH-A-1(LF)(SN)', '455-S3B-XH-A-1-ND'),            # bulk
     ('MK1,MK2', 'TDK InvenSense ICS-43434', '1428-1066-1-ND'),

@@ -1,0 +1,18 @@
+# Prototype / breadboard: AHT20 breakout at 0x38.
+sensor:
+  - platform: aht10
+    variant: AHT20
+    temperature:
+      name: "${friendly_name} Temperature"
+      id: room_temperature
+      unit_of_measurement: "°F"
+      filters:
+        - lambda: return x * (9.0/5.0) + 32.0;
+        # Round the published value so Assist reads "74 degrees", not 74.2918701171875
+        - round: 0
+    humidity:
+      name: "${friendly_name} Humidity"
+      id: room_humidity
+      filters:
+        - round: 0
+    update_interval: 30s
