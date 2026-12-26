@@ -41,6 +41,15 @@ routed and DRC-clean. v1 = Rev A + the changes below. That is days of work, not 
 - ~~D5~~ **Settled 2026-12-07: low-profile bulk caps** for a thinner node. C30 (1000 µF, 10 × 16 THT) becomes C30 + C32, 2 × 220 µF 10 V SMD 6.3 × 5.4 mm (KNSCHA RVT220UF10V67RV0037, LCSC C2833309). C20 (470 µF, 8 × 11.5 THT) becomes 1 × the same part.
   **2026-12-09:** the KNSCHA part is LCSC-only, now Panasonic EEE-FT1A221AP (DigiKey P15084CT-ND): 6.3 × 5.8 case D, 6.1 mm seated, 195 mA ripple at 120 Hz (vs 70 mA), on the same land pattern ([0005](decisions/0005-digikey-sourcing.md)).
   Risk: the ripple rating is only 70 mA at 120 Hz per cap. Bring-up steps 10 and 12 check +5 V ripple and can temperature. If either fails, the fallback is a 6.3 × 7.7 mm can (2.3 mm taller).
+- ~~D8~~ **Settled 2026-12-25 (SQU-11 review), v1 board unchanged:**
+  - C12 stays about 7 mm from MK2's VDD pin, because MK2 is not fitted. Look at it again if MK2 gets used.
+  - The confirm button for the voice tools (SQU-17) is a case button wired from TP2 (IO0) to a GND test pad. Don't hold it during power-up or reset: IO0 low then starts the bootloader.
+  - About 660 µF directly on VBUS is accepted for the 5 test boards only.
+
+## Before selling / next rev
+
+- Limit USB inrush: USB allows 10 µF on VBUS without it, v1 has about 660 µF.
+- Put the confirm button on the board, reachable through the case.
 
 ## Software track (now, no hardware needed)
 
