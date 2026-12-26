@@ -44,6 +44,56 @@ local intents already reach, so Claude handles what HA's sentence matching misse
 Workstation switches are exposed, so Claude can reach them too; unexpose them if that's unwanted.
 Cost: about 0.5 s more per request for the MCP connection. Colour changes take ~2.5 s.
 
+## Voice MCP server (SQU-17)
+
+[`../addon/neural_core/voice_mcp.py`](../addon/neural_core/voice_mcp.py) lets a Claude Code session
+reach a person through the nodes. Stdlib only; needs `neural_bridge.py` next to it.
+
+| Tool | Does |
+|---|---|
+| `speak(text, room)` | `assist_satellite.announce` |
+| `ask(question, room)` | `assist_satellite.ask_question`: speaks, listens, returns the transcript. Not permission for anything |
+| `confirm(action, room, timeout_s)` | Speaks the action; true only if the node's button is pressed afterwards (5-60 s, default 30). No answer, any error or a voice "yes" is false |
+| `show(text, room)` | HA notification. The e-paper doesn't show it yet |
+
+- **Nodes** are HA's `assist_satellite` entities. `room` is an area, device name or entity id as HA
+  spells it; it can be left out when there is one node. No aliases.
+- **Callers:** whoever can start the process with an HA token (an admin one: it renders a template).
+  It opens no port. The bridge's voice-turn Claude doesn't get it (`--strict-mcp-config` loads only
+  HA's server): that turn already speaks its reply.
+- **Busy node:** HA's announce and ask_question cancel the running voice turn, so the server waits
+  up to 20 s for the satellite to be idle, then gives up without saying anything. That includes a
+  call made from inside a voice turn on the same satellite.
+- **confirm** needs firmware with the "Confirm request" and "Confirmed" entities. The server writes a
+  random code, the node ignores the button until the prompt has played, and a press publishes that
+  code. It guards against mistakes, not against code that holds the HA token and can write states.
+
+Register on the machine where Claude runs (jarvis-node: copy `voice_mcp.py` to `~/neural-core/`
+next to the bridge; the env file is the bridge's `HASS_URL` / `HASS_TOKEN`):
+
+```
+claude mcp add --scope user voice -- python3 ~/neural-core/voice_mcp.py --env-file ~/.config/neural-core/bridge.env
+```
+
+### Destructive tools behind confirm()
+
+The same file is a `PreToolUse` hook: `git push`, and Write/Edit/NotebookEdit outside the sandbox (the
+project folder, or `--sandbox DIR`; its `.claude/` and `.mcp.json` count as outside), need a button
+press. A press only lets the call go on to the usual permission rules. In `~/.claude/settings.json`:
+
+```json
+{"hooks": {"PreToolUse": [{"matcher": "Bash|Write|Edit|NotebookEdit", "hooks": [{
+  "type": "command", "timeout": 200, "onFailure": "block",
+  "command": "python3 ~/neural-core/voice_mcp.py gate --env-file ~/.config/neural-core/bridge.env"}]}]}}
+```
+
+`onFailure: "block"` (Claude Code 2.1.295 or later) matters: without it a hook that times out or
+can't start lets the call through. It is a guardrail, not a sandbox: it reads the command text, so a
+push through an alias or a script isn't seen, and neither is a file written by Bash. Use Claude
+Code's sandbox or permission rules for that. With more than one node, set `VOICE_ROOM` in the env file.
+
+Test (mock HA, no sound): `python3 -m unittest discover -s core/bridge -p 'test_*.py'`.
+
 ## Files on jarvis-node
 
 | Path | What |

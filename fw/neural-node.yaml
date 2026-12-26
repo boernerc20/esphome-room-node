@@ -21,6 +21,11 @@ globals:
     type: bool
     restore_value: false
     initial_value: 'false'
+  # Set once the confirm() prompt has played; a press only counts after that.
+  - id: confirm_heard
+    type: bool
+    restore_value: false
+    initial_value: 'false'
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -234,6 +239,14 @@ light:
               b *= 0.55f;
             }
             pos = (pos + 1) % n;
+      # Confirm — blinking magenta: press the button to allow what was just said
+      - addressable_lambda:
+          name: "Confirm"
+          update_interval: 500ms
+          lambda: |-
+            static bool on = false;
+            on = !on;
+            it.all() = on ? Color(180, 0, 180) : Color(20, 0, 20);
       # Speaking — pulsing green
       - addressable_lambda:
           name: "Speaking"
@@ -281,28 +294,115 @@ micro_wake_word:
           - voice_assistant.start:
               wake_word: !lambda return wake_word;
 
+# confirm() from the voice MCP server (SQU-17, core/addon/neural_core/voice_mcp.py). The server
+# writes a random code to "Confirm request" and speaks the action; a press of the VA button after
+# that publishes the code on "Confirmed". The server finds both by these names: don't rename them.
+text:
+  - platform: template
+    id: confirm_request
+    name: "Confirm request"
+    mode: text
+    optimistic: true
+    max_length: 32
+    initial_value: ""
+    entity_category: diagnostic
+    set_action:
+      - if:
+          condition:
+            lambda: 'return !x.empty();'
+          then:
+            - script.execute: confirm_window
+          else:
+            - script.stop: confirm_window
+            - script.execute: confirm_light_off
+
+script:
+  - id: confirm_window
+    mode: restart
+    then:
+      - lambda: 'id(confirm_heard) = false;'
+      - wait_until:
+          condition:
+            media_player.is_announcing: node_media
+          timeout: 20s
+      - if:
+          condition:
+            media_player.is_announcing: node_media
+          then:
+            - wait_until:
+                condition:
+                  not:
+                    media_player.is_announcing: node_media
+                timeout: 45s
+            - delay: 500ms
+            - lambda: 'id(confirm_heard) = true;'
+            - light.turn_on:
+                id: ring
+                brightness: 100%
+                effect: "Confirm"
+            # Longer than the server's longest wait (60 s), in case the server has gone away.
+            - delay: 90s
+      - text.set:
+          id: confirm_request
+          value: ""
+  # Ring back to what it showed before: red if muted, else off.
+  - id: confirm_light_off
+    then:
+      - if:
+          condition:
+            switch.is_on: mic_muted
+          then:
+            - light.turn_on:
+                id: ring
+                brightness: 100%
+                effect: "None"
+                red: 12%
+                green: 0%
+                blue: 0%
+          else:
+            - light.turn_off: ring
+
 button:
   - platform: safe_mode
     name: "Restart in Safe Mode"
 
 binary_sensor:
+  # GPIO0 is pulled up and the button shorts it to ground: inverted, so "pressed" is on.
   - platform: gpio
     pin:
       number: GPIO0
       mode: INPUT_PULLUP
+      inverted: true
     name: "VA Button"
     on_press:
       - if:
           condition:
-            and:
-              - switch.is_off: mic_muted
-              - not:
-                  voice_assistant.is_running:
+            lambda: 'return !id(confirm_request).state.empty();'
           then:
-            - logger.log: "VA Button pressed"
-            - logger.log: "MWW: stopping"
-            - micro_wake_word.stop:
-            - voice_assistant.start:
+            # A confirmation is waiting: the press answers it and starts no voice turn.
+            - if:
+                condition:
+                  lambda: 'return id(confirm_heard);'
+                then:
+                  - logger.log: "VA Button: confirmed"
+                  - lambda: |-
+                      id(confirm_heard) = false;
+                      id(confirmed).publish_state(id(confirm_request).state);
+                  - text.set:
+                      id: confirm_request
+                      value: ""
+          else:
+            - if:
+                condition:
+                  and:
+                    - switch.is_off: mic_muted
+                    - not:
+                        voice_assistant.is_running:
+                then:
+                  - logger.log: "VA Button pressed"
+                  - logger.log: "MWW: stopping"
+                  - micro_wake_word.stop:
+                  - voice_assistant.start:
 
 voice_assistant:
   id: va
@@ -491,6 +591,10 @@ sensor:
     update_interval: 60s
 
 text_sensor:
+  - platform: template
+    id: confirmed
+    name: "Confirmed"
+    entity_category: diagnostic
   # Rev A PCB only; GPIO1 floats on the breadboard (see ADC sensor above).
   - platform: template
     id: usb_source
