@@ -6,7 +6,7 @@
 "220µF 10V","C20,C30,C32","Capacitor_SMD:CP_Elec_6.3x5.4","Panasonic EEE-FT1A221AP","P15084CT-ND","3"
 "LTST-C171GKT green","D1","LED_SMD:LED_0805_2012Metric","Lite-On LTST-C171GKT","160-1423-1-ND","1"
 "USB4085-GF-A","J1","Connector_USB:USB_C_Receptacle_GCT_USB4085","GCT USB4085-GF-A","2073-USB4085-GF-ACT-ND","1"
-"Speaker 8Ω","J2","Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical","JST B2B-PH-SM4-TB(LF)(SN)","455-B2B-PH-SM4-TBCT-ND","1"
+"Speaker 8Ω","J2","Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal","JST S2B-PH-SM4-TB(LF)(SN)","455-S2B-PH-SM4-TBCT-ND","1"
 "Waveshare e-paper","J3","Connector_JST:JST_PH_S8B-PH-SM4-TB_1x08-1MP_P2.00mm_Horizontal","JST S8B-PH-SM4-TB(LF)(SN)","455-S8B-PH-SM4-TBCT-ND","1"
 "LED strip","J4","Connector_JST:JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal","JST S3B-XH-A-1(LF)(SN)","455-S3B-XH-A-1-ND","1"
 "ICS-43434","MK1","Sensor_Audio:InvenSense_ICS-43434-6_3.5x2.65mm","TDK InvenSense ICS-43434","1428-1066-1-ND","1"
