@@ -36,19 +36,28 @@ routed and DRC-clean. v1 = Rev A + the changes below. That is days of work, not 
 - ~~D1~~ **Settled 2026-12-07:** the Rev A project is the single working copy in `hw/neural-node/`. Chris's Nov 4 practice redraw is kept outside the repo in `~/projects/kicad-practice/`.
 - ~~D2~~ **Settled 2026-12-07:** add the MK2 footprint.
 - ~~D3~~ **Settled 2026-12-07:** keep the Waveshare 2.9" e-paper V2. The board is designed around its STEP (`mech/parts/`). Hole pattern confirmed, 8 mm M2 standoffs.
-- ~~D4~~ **Settled 2026-12-09:** enclosure is a **flush wall slab**, speaker front-firing beside the display (J2 side), WS2812B strip in a U-channel round the display, with no top run because of the antenna ([0008](decisions/0008-enclosure-wall-mount.md), SQU-8). 161.6 × 63.5 × 24.1 mm. A speaker-below draft (122 × 103 mm) is kept as `enclosure.layout: below`. TBD: window offset, strip width and pitch. **Open:** the J2 plug needs 1.2 mm more than the case gives (0008).
+- ~~D4~~ **Settled 2026-12-09:** enclosure is a **flush wall slab**, speaker front-firing beside the display (J2 side), WS2812B strip in a U-channel round the display, with no top run because of the antenna ([0008](decisions/0008-enclosure-wall-mount.md), SQU-8). 161.6 × 63.5 × 24.1 mm. A speaker-below draft (122 × 103 mm) is kept as `enclosure.layout: below`. TBD: window offset, strip width and pitch. J2 is side entry, so the plug fits the case (0008).
 - ~~D7~~ **Settled 2026-12-09:** all parts from DigiKey ([0005](decisions/0005-digikey-sourcing.md)). Every populated symbol has `MPN` and `DigiKey` fields; `tools/buy_list.py` writes `build/buy/digikey.csv`. Firmware is not checked on a breadboard first; the ICS-43434 and SHT40 are first tested at bring-up.
 - ~~D6~~ **Settled 2026-12-09:** mic = TDK ICS-43434 for MK1/MK2 ([0004](decisions/0004-ics43434.md), SQU-6). PCB needs *Update from Schematic* (footprint swap, pads identical).
 - ~~D5~~ **Settled 2026-12-07: low-profile bulk caps** for a thinner node. C30 (1000 µF, 10 × 16 THT) becomes C30 + C32, 2 × 220 µF 10 V SMD 6.3 × 5.4 mm (KNSCHA RVT220UF10V67RV0037, LCSC C2833309). C20 (470 µF, 8 × 11.5 THT) becomes 1 × the same part.
   **2026-12-09:** the KNSCHA part is LCSC-only, now Panasonic EEE-FT1A221AP (DigiKey P15084CT-ND): 6.3 × 5.8 case D, 6.1 mm seated, 195 mA ripple at 120 Hz (vs 70 mA), on the same land pattern ([0005](decisions/0005-digikey-sourcing.md)).
   Risk: the ripple rating is only 70 mA at 120 Hz per cap. Bring-up steps 10 and 12 check +5 V ripple and can temperature. If either fails, the fallback is a 6.3 × 7.7 mm can (2.3 mm taller).
+- ~~D8~~ **Settled 2026-12-25 (SQU-11 review), v1 board unchanged:**
+  - C12 stays about 7 mm from MK2's VDD pin, because MK2 is not fitted. Look at it again if MK2 gets used.
+  - The confirm button for the voice tools (SQU-17) is a case button wired from TP2 (IO0) to a GND test pad. Don't hold it during power-up or reset: IO0 low then starts the bootloader.
+  - About 660 µF directly on VBUS is accepted for the 5 test boards only.
+
+## Before selling / next rev
+
+- Limit USB inrush: USB allows 10 µF on VBUS without it, v1 has about 660 µF.
+- Put the confirm button on the board, reachable through the case.
 
 ## Software track (now, no hardware needed)
 
 - Log every Assist run with `tools/neural_runlog.py` and get a baseline mishear and false-wake rate.
 - Tune against that baseline: wake-word cutoff, mic gain, STT model on the Neural Core.
 - Neural Core agent (SQU-16, homelab): HA local intents first, everything else falls through to headless Claude Code on jarvis-node ([`core/bridge/`](../core/bridge/)).
-  **Product note:** this uses Chris's claude.ai subscription login and can't ship on a sold node. A sold node needs its own agent backend (API key or local), which is still open.
+  **Product note:** the jarvis-node bridge uses Chris's own claude.ai subscription. A sold node uses the Neural Core HA add-on with the customer's own API key (SQU-20, [0006](decisions/0006-neural-core-ha-addon.md)); HA's local intents work with no account.
 - Measure the speaker-to-mic leak while audio is playing. That sets how hard the enclosure isolation and the mic-2 option need to work.
 
 ## Constraints

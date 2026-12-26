@@ -1,0 +1,14 @@
+# SQU-21: temporary local app that times STT models on the HA box. Install, read the log, uninstall.
+name: SQU-21 STT test (temporary)
+version: "1"
+slug: squ21_stt_test
+description: Times Qwen3-ASR and Fluid Speech Pro on saved clips. Remove after the run.
+arch:
+  - aarch64
+startup: once
+boot: manual
+init: false
+map:
+  - share:rw
+options: {}
+schema: {}

@@ -109,12 +109,16 @@ trade accuracy for speed.
 ## Measuring
 
 `python3 ~/neural-core/runs_report.py [--since YYYY-MM-DD]` on jarvis-node summarises
-`runs.jsonl`: direct vs deferred, answer-time p50/p90, turns, API-equivalent cost per day.
+`runs.jsonl`: direct vs deferred, answer-time p50/p90, turns, API-equivalent cost per day and per
+month. It imports `neural_bridge.py`, so copy both from the repo together.
+
+`cost_usd` and `api_ms` in `runs.jsonl` are Claude Code's totals for the whole session so far (it
+restores them on `--resume`); `turns` and the token counts are per request. For one request's API
+time, subtract the previous total of the same `session_id`. Don't add the lines up: that overstated 2026-12-18..22 as $31 instead of $2.19.
 
 First day (2026-12-18, 11 real requests, 0 errors): direct answers p50 1.8 s / p90 2.2 s. The 3
 deferred ones were weather, all from before the forecast cache. Cached steady state is
-about $0.006–0.02 API-equivalent per simple question (~8k input tokens, mostly tool schemas);
-the day's $0.15 mean is inflated by test-time cache misses. Replacing Claude Code's system prompt
+about $0.006–0.02 API-equivalent per simple question (~8k input tokens, mostly tool schemas). Replacing Claude Code's system prompt
 with ours saved only ~2.2k tokens and no time, so the default stays.
 
 ## Router text run (SQU-15, 2026-12-18)

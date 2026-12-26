@@ -264,21 +264,45 @@ for an, a in case:
         if v > 0.01:
             hits.append(f'{an} x {bn}: {v:.2f} mm3')
 notes = []
-for ref, part in fixed.items():                 # connectors the board STEP has no model for, plug fitted
-    env = part.get('envelope')
-    if not env:
-        continue
-    ex, ey = st(part['x'] + env['offset']['x'], part['y'] + env['offset']['y'])
-    zp = -(L + T)                               # parts face of the board
-    shp = fuse([box(ex - e['w'] / 2, ex + e['w'] / 2, ey - e['d'] / 2, ey + e['d'] / 2, zp - e['h'], zp)
-                for e in (env['body'], env['plug'])])
-    for an, a in case:
-        v = a.common(shp).Volume
-        if v > 0.01:
-            hits.append(f'{an} x {ref} mated: {v:.2f} mm3')
-    room = zp - zbi                             # board to back plate inner face
-    notes.append(f"{ref}: {env['plug']['h']} mm mated, {room:.1f} mm to the back plate; short by "
-                 f"{max(0, env['plug']['h'] - room):.1f} mm, {max(0, env['plug']['h'] + env['wire_bend'] - room):.1f} mm with the wire bend")
+# J2: side-entry header, plug fitted and pointing at the board's bottom edge; the board STEP has no model for it
+env = fixed['J2']['envelope']
+assert fixed['J2']['rot'] == 0, 'the J2 envelope assumes the plug faces the bottom edge'
+body, plug, bend, wd = env['body'], env['plug'], env['wire_bend'], env['wire_d']
+face = fixed['J2']['y'] + env['offset']['y'] - body['d'] / 2       # mating face, board frame
+end = face - plug['past_face']                                    # outer end of the plug, board frame
+jx, jface = st(fixed['J2']['x'] + env['offset']['x'], face)
+jend = st(0, end)[1]
+zp = -(L + T)                                                     # parts face of the board
+zw = zp - plug['h'] / 2                                           # the leads leave at mid height
+jshp = fuse([box(jx - body['w'] / 2, jx + body['w'] / 2, jface, jface + body['d'], zp - body['h'], zp),
+             box(jx - plug['w'] / 2, jx + plug['w'] / 2, jend, jface, zp - plug['h'], zp),
+             box(jx - 1.0 - wd / 2, jx + 1.0 + wd / 2, jend - bend, jend, zw - wd / 2, zw + wd / 2)])   # 2 mm pitch
+for an, a in case:
+    v = a.common(jshp).Volume
+    if v > 0.01:
+        hits.append(f'{an} x J2 mated: {v:.2f} mm3')
+# the speaker lead from the plug to the hole into the chamber
+yw = jend - bend + wd / 2
+if BELOW:
+    wire = [V(jx, yw, zw), V(jx, y_led, -14.0), V(jx, cy1 - 1, -14.0)]
+else:                                                             # round the outside of the lower left clamp post
+    wire = [V(jx, yw, zw), V(min(x for x, _ in dpos) - E['clamp_post']['d'] / 2 - 2, yw, zw),
+            V(x_part + 2, j2y, -14.0), V(x_ch_r - 1, j2y, -14.0)]
+wire_hits = []
+for a, b_ in zip(wire, wire[1:]):
+    seg = Part.makeCylinder(wd / 2, (b_ - a).Length, a, b_ - a)
+    for an, s in case + stack:
+        v = seg.common(s).Volume
+        if v > 0.001:
+            wire_hits.append(f'{an}: {v:.3f} mm3')
+hits += [f'J2 wire x {h}' for h in wire_hits]
+floor = fuse([box(*r, zfl0, zfl1) for r in runs])
+notes.append(f"J2: plug {max(0, -end):.1f} mm past the board edge, {max(0, -end) + bend:.1f} with the wire bend; "
+             f"{jend - bend - (y_led if BELOW else y_in_b):.1f} mm from there to the {'chamber top wall' if BELOW else 'bottom wall'}; "
+             f"{jshp.distToShape(floor)[0]:.1f} mm to the LED channel floor; {zp - body['h'] - zbi:.1f} mm to the back plate; "
+             f"{jshp.distToShape(shell)[0]:.1f} / {jshp.distToShape(back)[0]:.1f} mm nearest shell / back plate")
+notes.append(f"J2 wire to the chamber: {sum((b_ - a).Length for a, b_ in zip(wire, wire[1:])):.0f} mm, "
+             f"blocked: {wire_hits or 'no'}")
 for k in spec['keepouts']:                      # antenna: nothing between the front and back skins
     kx0, ky0 = st(k['x'] + k['w'], k['y'])
     v = sum(c.common(box(kx0, kx0 + k["w"], ky0, ky0 + k["h"], zbi, ZG)).Volume for _, c in case)   # the 2 mm front and back skins are allowed

@@ -33,12 +33,15 @@ fixed_parts:
   - {ref: J1,  what: USB-C,                 x: 9.16, y: 21.97, rot: -90, side: top, edge: left,   opening: {w: 9.5, h: 3.5}}
   - {ref: J3,  what: e-paper cable (8p PH), x: 84.5, y: 20.5,  rot: 90,  side: top, edge: right}
   - {ref: J4,  what: LED ring (3p XH),      x: 24.0, y: 9.55,  rot: 0,   side: top, edge: bottom}   # cable stays inside the case (enclosure v1), no slot
-  # B2B-PH-SM4-TB, top entry. The board STEP has no model for it, so tools/mech_enclosure.py checks these boxes instead.
-  # JST PH datasheet: header 6.6 high, 8.6 with the PHR-2 plug in; header 7.95 x 5.0, plug 5.8 x 4.5 (w x d).
-  # offset = body centre from the anchor (KiCad footprint); plug centred on the body is an assumption.
-  # wire_bend = room above the plug for the lead to turn: ASSUMED 2.0, not in the datasheet (measure).
-  - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top,
-     envelope: {offset: {x: 0.0, y: 1.75}, body: {w: 7.95, d: 5.0, h: 6.6}, plug: {w: 5.8, d: 4.5, h: 8.6}, wire_bend: 2.0}}
+  # J2 = JST S2B-PH-SM4-TB, side entry. The plug goes in toward the bottom edge. The board STEP has no model
+  # for it, so tools/mech_enclosure.py checks these boxes instead (rot 0 only).
+  # JST PH datasheet (ePH.pdf): header 7.9 wide x 7.6 deep x 5.5 high; 9.6 deep with the PHR-2 plug in, so the
+  # plug reaches 2.0 past the mating face. The face is 0.6 inside the board edge: the plug is 1.4 past it.
+  # offset = body centre from the anchor (KiCad footprint). plug.w = PHR-2 width; plug.h taken as the full
+  # header height. wire_bend = room past the plug for the lead to turn: ASSUMED 2.0, not in the datasheet
+  # (measure). wire_d = lead insulation: ASSUMED 1.5, the largest the SPH-002T contact takes.
+  - {ref: J2,  what: speaker (2p PH side entry), x: 76.3, y: 5.0, rot: 0, side: top,
+     envelope: {offset: {x: 0.0, y: -0.6}, body: {w: 7.9, d: 7.6, h: 5.5}, plug: {w: 5.8, past_face: 2.0, h: 5.5}, wire_bend: 2.0, wire_d: 1.5}}
   - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top, port: {x: 8.5, y: 2.49}}   # sealed path from the port hole to the case
   - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top, port: {x: 39.29, y: 2.8}}  # same gasket path; 30.8 mm from MK1
   - {ref: U6,  what: SHT40, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}

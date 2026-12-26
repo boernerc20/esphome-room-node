@@ -31,12 +31,12 @@
   male thread, which needs more plastic than the 2 mm front wall gives. DigiKey search found no
   plain M2 spacers in stock for a through-screw.
 
-**Open problem: the J2 plug hits the back plate (both layouts).** J2 (B2B-PH-SM4-TB, top entry) is
-8.6 mm with the PHR-2 plug in (JST PH datasheet), and the back plate is 7.4 mm from the board. The
-board STEP has no model for J2, so the first collision check missed it. A pocket in the 2 mm back
-plate is not enough: clearing the plug alone leaves 0.5 mm of wall and no room for the wire. Options:
-side-entry S2B-PH-SM4-TB (5.5 mm, a board change), a case 1.6 mm deeper (3.6 mm with 2 mm assumed
-for the wire bend; `back_air` 2.0 / 3.6, both collision-free), or solder the leads to the J2 pads.
+**J2 height (found 2026-12-23, fixed on the board).** The top-entry B2B-PH-SM4-TB was 8.6 mm with
+the PHR-2 plug in, and the back plate is 7.4 mm from the board. SQU-11 changed J2 to the side-entry
+S2B-PH-SM4-TB (5.5 mm, plug facing the board's bottom edge), so the case stays the size above. With
+the plug, the wire bend (2.0 mm, assumed) and the speaker lead in the check, both layouts have no
+collisions: 1.9 mm to the back plate, 10.9 mm spare below the wire bend. Rejected: a case 1.6 to
+3.6 mm deeper, a pocket in the back plate (0.5 mm of wall left), leads soldered to the J2 pads.
 
 **Open (TBD, Chris measures).**
 - Active-area offset from the glass centre (`window.dx/dy`, now 0/0).

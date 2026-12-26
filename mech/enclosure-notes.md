@@ -3,8 +3,13 @@
 v1 = wall slab, [decision 0008](../docs/decisions/0008-enclosure-wall-mount.md). Model:
 `mech/freecad/enclosure-v1.FCStd` / `.step`, built by `freecadcmd tools/mech_enclosure.py` from
 `mech/interface.yaml` (`enclosure:`). The script prints collisions with the stack, the
-speaker, the antenna keepout and the mated J2 plug. **Today it reports one: back plate × J2 plug**
-(see the decision). Print files are in `mech/print/v1/`, already in print orientation.
+speaker, the antenna keepout, the mated J2 plug and the J2 speaker lead. **Today it reports none**,
+in both layouts. Print files are in `mech/print/v1/`, already in print orientation.
+
+**J2 (speaker), side entry** (S2B-PH-SM4-TB, JST PH datasheet). The plug goes in from the board's
+bottom edge and reaches 1.4 mm past it, 3.4 mm with the wire bend (2.0 mm, assumed). From the
+script, both layouts: 10.9 mm more to the next wall below, 7.0 mm to the LED channel floor, 1.9 mm
+to the back plate. The board STEP and the renders have no J2 model.
 
 **Orientation.** Seen from the **front**, the board is mirrored: USB-C, MK1 and the antenna side
 of the WROOM are on the **right**, and J2, J3 and the speaker are on the **left**. The left/right
@@ -19,7 +24,7 @@ draft differs as follows:
 - Speaker chamber 44 × 38 mm inside, lower left seen from the front, under the bottom LED run.
 - Mic ducts run down behind the display, pass under the LED channel floor and turn out to the
   **front** face. The boots are L-shaped; put a second foam ring between each boot and the front wall.
-- J2 wire goes down through the chamber's top wall.
+- J2 wire goes down through the chamber's top wall (14 mm from the plug).
 - Back plate has 5 screws. Both keyholes are outside the speaker chamber (pitch 105.7 mm).
 - SHT40 inlet slots in the bottom wall are about 60 mm below U6 (slab: about 19 mm).
 
@@ -28,7 +33,8 @@ draft differs as follows:
 | Outer w × h | 161.6 × 63.5 mm | 122.0 × 103.1 mm |
 | Depth | 24.1 + 0.8 mm cap | 24.1 + 0.8 mm cap |
 | Chamber, net of the speaker model | 24.6 cc | 24.4 cc |
-| Collisions | J2 plug only | J2 plug only |
+| Collisions | none | none |
+| J2 lead, plug to chamber | 33 mm | 14 mm |
 | Mic duct MK1 / MK2 | 21 / 22 mm | 35 / 35 mm |
 | Speaker centre to mic outlet | 120 / 91 mm | 75 / 45 mm |
 | Print time (slicer estimate) | 2 h 28 min | 2 h 41 min |
@@ -51,7 +57,7 @@ printed boot before deciding.
 | LED strip width | Calipers across the strip, with any coating. Must be ≤ 12 mm | `enclosure.led_channel.strip_w` |
 | LED pitch | Centre of LED 1 to centre of LED 11, divided by 10 | `enclosure.led_channel.pitch` |
 | LED strip height | Calipers, back of the tape to top of the LED | `enclosure.led_channel.strip_height` |
-| J2 plug and wire (if J2 stays top entry) | Plug in a crimped PHR-2 lead, bend it flat, measure from the board surface to the top of the wire. Wire bend = that minus 8.6 | `fixed_parts` J2 `envelope.plug.h`, `envelope.wire_bend` |
+| J2 wire bend (10.9 mm spare, so only if the lead is stiff) | Plug in a crimped PHR-2 lead, bend it sideways, measure from the back of the plug to the outside of the bend. Also the insulation diameter | `fixed_parts` J2 `envelope.wire_bend`, `envelope.wire_d` |
 | USB cable overmould | Calipers, width and height of the plug moulding on the cable you will use | `enclosure.usb_opening.w`, `h` |
 | Wall screws | Head and shank diameter | `enclosure.keyhole.head`, `shank` |
 | Foam on hand | Thickness, uncompressed | `enclosure.speaker.seal`, `enclosure.mic_boot.foam` |
@@ -68,7 +74,9 @@ printed boot before deciding.
 ## Assembly
 
 1. Speaker: 1 mm foam gasket on the baffle, 4 × M2 × 6 self-tapping screws into the pad. Feed
-   the J2 wire through the Ø3 hole in the partition, then seal it with hot glue.
+   the J2 wire through the Ø3 hole in the partition (`below`: the chamber's top wall), then seal it
+   with hot glue. Crimp the PHR-2 after feeding it through: the plug does not fit the hole. Two
+   leads of up to 1.5 mm insulation fit.
 2. LED strip: drop it into the channel through the front slot, with the DIN end at the **top of
    the right run**. Stick it to the floor and feed the wire down through the floor slot. Glue in
    the diffuser.
@@ -77,7 +85,8 @@ printed boot before deciding.
    display, then fit the mic boot between the display and the board, with its arm running
    towards the bottom edge.
 4. Lay the stack face-down in the shell. The LED channel's inner walls locate it.
-   Connect J2 and J4 (LED wire, routed under the right channel floor).
+   Connect J2 (the plug pushes in from the bottom edge; run the lead below the lower clamp post)
+   and J4 (LED wire, routed under the right channel floor).
 5. Fit the 1.5 mm closed-cell foam strip on the speaker chamber walls (seals against the back
    plate) and a foam pad at each mic port in the bottom wall. Then 4 × M2 × 8 self-tapping screws
    go through the countersunk back plate into the corner bosses. The posts on the back plate
@@ -106,5 +115,5 @@ printed boot before deciding.
 - **Mic (PCB):** bottom port. The hole is under the mic, on the side that faces the display.
 - **Isolation:** there is no echo cancellation, so speaker sound in the mic can trigger the wake word.
 - **Cable exits on the board** (seen from the parts side, USB-C on the left): J1 USB-C at the left
-  edge, J4 side-entry facing the bottom edge, J3 display cable out the right edge, J2 vertical at
-  bottom-right. The antenna overhangs the top edge by 6.05 mm.
+  edge, J4 side-entry facing the bottom edge, J3 display cable out the right edge, J2 side-entry at
+  bottom-right, facing the bottom edge (v1; Rev A had it vertical). The antenna overhangs the top edge by 6.05 mm.
