@@ -433,6 +433,9 @@ binary_sensor:
       mode: INPUT_PULLUP
       inverted: true
     name: "VA Button"
+    # Contact bounce after a confirming press would otherwise start a voice turn.
+    filters:
+      - delayed_on_off: 20ms
     on_press:
       - if:
           condition:

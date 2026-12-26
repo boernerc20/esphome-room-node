@@ -218,7 +218,8 @@ def ask(cancel, question, room=None):
         return {"answered": False, "room": room_name(node), "reason": f"No answer ({e})."}
     answer = ((r or {}).get("service_response") or {}).get("sentence")
     answer = (answer or "").strip()
-    if bridge.is_junk(answer):
+    # is_junk() keeps only a-z, so a number or a non-Latin answer would look like silence.
+    if bridge.is_junk(answer) and not re.search(r"[^\W_a-zA-Z]", answer):
         return {"answered": False, "room": room_name(node), "reason": "Nothing intelligible was heard."}
     return {"answered": True, "room": room_name(node), "text": answer}
 
@@ -425,7 +426,9 @@ GIT_PUSH = re.compile(r"\bgit\b[^;&|\n]*?\bpush\b")
 def needs_confirm(tool_name, tool_input, sandbox):
     """What to say if this tool call needs a button press, else None."""
     if tool_name == "Bash":
-        if GIT_PUSH.search(tool_input.get("command") or ""):
+        command = (tool_input.get("command") or "").replace("\\\n", " ")
+        # `git stash push` sends nothing anywhere.
+        if GIT_PUSH.search(re.sub(r"\bstash\s+push\b", "stash", command)):
             return f"run git push in {sandbox.name}"
         return None
     path = tool_input.get("file_path") or tool_input.get("notebook_path")
@@ -433,7 +436,9 @@ def needs_confirm(tool_name, tool_input, sandbox):
         return None
     target = (sandbox / os.path.expanduser(path)).resolve()
     # Claude's own settings count as outside: editing them could remove this hook.
-    if target.is_relative_to(sandbox) and ".claude" not in target.parts and target.name != ".mcp.json":
+    # Only .claude below the sandbox counts: a worktree project itself lives in .claude/worktrees/.
+    if target.is_relative_to(sandbox) and target.name != ".mcp.json" and sandbox.name != ".claude" \
+            and ".claude" not in target.relative_to(sandbox).parts:
         return None
     return f"write the file {target.name} in the folder {target.parent.name or 'root'}"
 

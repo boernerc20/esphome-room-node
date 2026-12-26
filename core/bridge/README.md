@@ -68,11 +68,12 @@ reach a person through the nodes. Stdlib only; needs `neural_bridge.py` next to 
   random code, the node ignores the button until the prompt has played, and a press publishes that
   code. It guards against mistakes, not against code that holds the HA token and can write states.
 
-Register on the machine where Claude runs (jarvis-node: copy `voice_mcp.py` to `~/neural-core/`
-next to the bridge; the env file is the bridge's `HASS_URL` / `HASS_TOKEN`):
+Register on the machine where Claude runs (jarvis-node: copy `voice_mcp.py` and `neural_bridge.py`
+to `~/neural-core/voice/`, so the running bridge isn't touched; the env file is the bridge's
+`HASS_URL` / `HASS_TOKEN`). At-home test: [`../../bringup/voice-tools-test.md`](../../bringup/voice-tools-test.md).
 
 ```
-claude mcp add --scope user voice -- python3 ~/neural-core/voice_mcp.py --env-file ~/.config/neural-core/bridge.env
+claude mcp add --scope user voice -- python3 ~/neural-core/voice/voice_mcp.py --env-file ~/.config/neural-core/bridge.env
 ```
 
 ### Destructive tools behind confirm()
@@ -84,7 +85,7 @@ press. A press only lets the call go on to the usual permission rules. In `~/.cl
 ```json
 {"hooks": {"PreToolUse": [{"matcher": "Bash|Write|Edit|NotebookEdit", "hooks": [{
   "type": "command", "timeout": 200, "onFailure": "block",
-  "command": "python3 ~/neural-core/voice_mcp.py gate --env-file ~/.config/neural-core/bridge.env"}]}]}}
+  "command": "python3 ~/neural-core/voice/voice_mcp.py gate --env-file ~/.config/neural-core/bridge.env"}]}]}}
 ```
 
 `onFailure: "block"` (Claude Code 2.1.295 or later) matters: without it a hook that times out or

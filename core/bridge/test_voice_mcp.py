@@ -303,6 +303,12 @@ class McpTest(Base):
                 self.assertFalse(result["answered"])
                 self.assertNotIn("text", result)
 
+    def test_ask_numbers_and_other_scripts_are_answers(self):
+        for sentence in ("5", "42.", "да"):
+            with self.subTest(sentence=sentence):
+                HA.ask_response = (200, {"sentence": sentence})
+                self.assertEqual(self.call("ask", question="How many?")[0]["text"], sentence)
+
     # -- confirm
 
     def test_confirm_pressed(self):
@@ -418,6 +424,7 @@ class GateTest(Base):
 
     def test_harmless_calls_pass_without_a_word(self):
         for tool_name, args in (("Bash", {"command": "git status && git log"}), ("Bash", {"command": "ls"}),
+                                ("Bash", {"command": "git stash push -u -m wip"}),
                                 ("Write", {"file_path": str(self.sandbox / "a.txt")}),
                                 ("Edit", {"file_path": "sub/a.txt"}), ("Read", {"file_path": "/etc/hosts"})):
             with self.subTest(tool_name=tool_name, **args):
@@ -428,6 +435,8 @@ class GateTest(Base):
     def test_destructive_calls_need_the_button(self):
         for tool_name, args in (("Bash", {"command": "git push origin main"}),
                                 ("Bash", {"command": "cd x && git -C /r push --force"}),
+                                ("Bash", {"command": "git -C /r \\\n  push"}),
+                                ("Bash", {"command": "git stash push && git push"}),
                                 ("Write", {"file_path": "/etc/hosts"}),
                                 ("Edit", {"file_path": "../up.txt"}),
                                 ("Write", {"file_path": "out/through-a-link.txt"}),
@@ -439,6 +448,18 @@ class GateTest(Base):
                 run = self.gate(tool_name, **args)
                 self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
                 self.assertEqual(len(HA.services("assist_satellite/announce")), 1)
+
+    def test_project_inside_a_claude_folder(self):
+        worktree = self.sandbox / ".claude" / "worktrees" / "x"
+        worktree.mkdir(parents=True)
+        self.sandbox = worktree
+        run = self.gate("Write", file_path="a.txt")
+        self.assertEqual((run.returncode, run.stdout), (0, ""), run.stderr)
+        self.assertEqual(HA.calls, [])
+        HA.nodes[0].confirm = False
+        self.assertDenied(self.gate("Write", file_path=".claude/settings.json"))
+        self.sandbox = worktree.parent.parent  # .claude itself as the project
+        self.assertDenied(self.gate("Write", file_path="settings.json"))
 
     def test_no_press_denies(self):
         HA.nodes[0].confirm = False
