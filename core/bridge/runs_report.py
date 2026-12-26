@@ -3,14 +3,20 @@
 
     python3 runs_report.py [runs.jsonl] [--since YYYY-MM-DD]
 
-cost_usd is what the same tokens would cost on the API. On the subscription it is a proxy
-for quota use, not a bill.
+Costs are Claude Code's estimate at API list price: an estimate of the bill with an API key,
+and on a subscription only a proxy for quota use, not a bill. In the log, cost_usd is the
+running total of the session; this prints the per-request and monthly figures.
+
+Needs neural_bridge.py next to it (as on jarvis-node) or in ../addon/neural_core (the repo).
 """
-import json
 import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[1:1] = [str(HERE), str(HERE.parent / "addon/neural_core")]
+from neural_bridge import month_spend, read_runs, request_costs  # noqa: E402
 
 
 def pct(xs, p):
@@ -22,8 +28,10 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     since = sys.argv[sys.argv.index("--since") + 1] if "--since" in sys.argv else ""
     path = Path(args[0] if args and args[0] != since else Path.home() / "neural-core/runs.jsonl")
-    runs = [json.loads(line) for line in path.open() if line.strip()]
-    runs = [r for r in runs if r["ts"][:10] >= since]
+    every = read_runs(path)
+    # Costs come from the whole log: --since must not cut off a session's earlier total.
+    cost_of = {id(r): c for r, c in zip(every, request_costs(every))}
+    runs = [r for r in every if r["ts"][:10] >= since]
     if not runs:
         print("no runs")
         return
@@ -46,12 +54,17 @@ def main():
     for r in runs:
         d = per_day[r["ts"][:10]]
         d[0] += 1
-        d[1] += r.get("cost_usd") or 0
+        d[1] += cost_of[id(r)]
     print("per day (requests, API-equivalent $):")
     for day, (n, c) in sorted(per_day.items()):
         print(f"  {day}  {n:3d}  ${c:.2f}")
-    print(f"total API-equivalent: ${sum(r.get('cost_usd') or 0 for r in runs):.2f}, "
-          f"mean ${statistics.mean(r.get('cost_usd') or 0 for r in runs):.3f}/request")
+    claude = [cost_of[id(r)] for r in runs if not r.get("local")]
+    if claude:
+        print(f"total API-equivalent: ${sum(claude):.2f}, mean ${statistics.mean(claude):.3f}/Claude request")
+    print("per month (Claude requests, API-equivalent $; whole log, notional on a subscription):")
+    for month in sorted({r["ts"][:7] for r in runs}):
+        usd, n = month_spend(every, month)
+        print(f"  {month}  {n:4d}  ${usd:.2f}")
     slow = sorted(ok, key=lambda r: -r["answer_s"])[:5]
     print("slowest:")
     for r in slow:

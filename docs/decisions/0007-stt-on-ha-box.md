@@ -35,3 +35,25 @@ about 3 in 87 are real mishears; it never ran a wrong local action. Whisper on t
 **Open.** Pi 4 / HA Green latency. The custom sentences for FSP ship with the SQU-18 add-on.
 
 **Hardware impact.** None.
+
+## Update (SQU-21): keep Fluid Speech Pro (Chris, 2026-12-25)
+
+**The decision above stands.** Qwen3-ASR was the only candidate that came close to jarvis-node's accuracy, and it is
+too slow on the Pi. Measured on the Pi 5, 145 clips ([`bringup/stt-ab.md`](../../bringup/stt-ab.md), SQU-21):
+
+| | Same action (0 wrong for all) | p50 / p90 | Peak RAM |
+|---|---|---|---|
+| Fluid Speech Pro, greedy | 80 % | 0.45 / 1.02 s | 1.18 GB |
+| Qwen3-ASR 0.6B | 84 % | 1.09 / 2.16 s | 1.58 GB |
+| Qwen3-ASR 1.7B | 92 % | 1.99 / 3.93 s | 2.58 GB |
+
+- **1.7B** misses the 1.5 s p50 target, needs too much RAM for a 4 GB box, and ran past 82 C on back-to-back decoding.
+- **0.6B** meets the target but gains only 3 clips in 87 for 2.4x the wait.
+- A prompt with the home's device names is no way around this: it did not improve 0.6B, a made-up home's names helped
+  1.7B about as much as the real ones, and Qwen recited the list on up to 9 of 145 clips.
+
+**Look at 1.7B again only if** the Whisper app gains a `qwen3-asr` option and streaming is measured to bring the wait
+under 1.5 s, or the customer box is faster than a Pi 5.
+
+**Still open.** Offering the `beam_size` fix for Fluid Speech Pro upstream (draft in `stt-ab.md`, not posted): 4 more
+clips in 87 at about twice the decode time; not timed on a Pi.
