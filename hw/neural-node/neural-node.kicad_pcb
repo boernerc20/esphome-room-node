@@ -709,7 +709,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -721,7 +721,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -894,7 +894,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -906,7 +906,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1528,7 +1528,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-2910-1-ND"
+		(property "DigiKey" "490-9952-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1540,7 +1540,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL21A226MPQNNNE"
+		(property "MPN" "Murata GRM219R61C226ME15L"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6018,7 +6018,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-CL21A106KOQNNNGCT-ND"
+		(property "DigiKey" "490-5523-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6030,7 +6030,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL21A106KOQNNNG"
+		(property "MPN" "Murata GRM21BR61E106KA73L"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6495,7 +6495,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1860-1-ND"
+		(property "DigiKey" "490-12330-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6507,7 +6507,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10A105KB8NNNC"
+		(property "MPN" "Murata GRT188R61H105KE13D"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8970,7 +8970,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-2910-1-ND"
+		(property "DigiKey" "490-9952-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8982,7 +8982,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL21A226MPQNNNE"
+		(property "MPN" "Murata GRM219R61C226ME15L"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -9155,7 +9155,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -9167,7 +9167,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10222,7 +10222,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10234,7 +10234,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10407,7 +10407,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-CL21A106KOQNNNGCT-ND"
+		(property "DigiKey" "490-5523-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10419,7 +10419,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL21A106KOQNNNG"
+		(property "MPN" "Murata GRM21BR61E106KA73L"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10777,7 +10777,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10789,7 +10789,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11468,7 +11468,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11480,7 +11480,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11653,7 +11653,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -11665,7 +11665,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12159,7 +12159,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12171,7 +12171,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13133,7 +13133,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13145,7 +13145,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14301,7 +14301,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1860-1-ND"
+		(property "DigiKey" "490-12330-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14313,7 +14313,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10A105KB8NNNC"
+		(property "MPN" "Murata GRT188R61H105KE13D"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14622,7 +14622,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "311-1.00KHRCT-ND"
+		(property "DigiKey" "P1.00KHCT-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14634,7 +14634,7 @@
 				)
 			)
 		)
-		(property "MPN" "Yageo RC0603FR-071KL"
+		(property "MPN" "Panasonic ERJ-3EKF1001V"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15313,7 +15313,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15325,7 +15325,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

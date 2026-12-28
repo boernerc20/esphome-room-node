@@ -2681,7 +2681,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 228.6 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -2692,7 +2692,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 228.6 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -2949,7 +2949,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-CL21A106KOQNNNGCT-ND"
+		(property "DigiKey" "490-5523-1-ND"
 			(at 248.92 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -2960,7 +2960,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL21A106KOQNNNG"
+		(property "MPN" "Murata GRM21BR61E106KA73L"
 			(at 248.92 72.39 0)
 			(hide yes)
 			(show_name no)
