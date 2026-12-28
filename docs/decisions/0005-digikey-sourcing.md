@@ -26,6 +26,16 @@ The rest are the same MPNs as before (ESP32-S3-WROOM-1-N16R8, MAX98357AETE+T, US
 74AHCT1G125GW, USB4085-GF-A, JST PH connectors, TL3342F160QG, ICS-43434 from
 [0004](0004-ics43434.md)). All were Active and in stock on 2026-12-09.
 
+**Update 2026-12-28 (Chris approved the swap).** Five lines went to 0 stock, same values and footprints:
+
+| Ref | Was | Now |
+|---|---|---|
+| C1, C22 (10 µF 0805) | Samsung CL21A106KOQNNNG | Murata GRM21BR61E106KA73L, 25 V X5R, 490-5523-1-ND |
+| C2, C5, C7, C9, C10, C12, C21, C31, C40, C50 (0.1 µF 0603) | Samsung CL10B104KB8NNNC | Yageo CC0603KRX7R9BB104, 50 V X7R, 311-1344-1-ND |
+| C3, C8 (1 µF 0603) | Samsung CL10A105KB8NNNC | Murata GRT188R61H105KE13D, 50 V X5R, 490-12330-1-ND |
+| C4, C6 (22 µF 0805) | Samsung CL21A226MPQNNNE | Murata GRM219R61C226ME15L, 16 V X5R, 490-9952-1-ND |
+| R12 (1 kΩ 0603) | Yageo RC0603FR-071KL | Panasonic ERJ-3EKF1001V, P1.00KHCT-ND |
+
 **Cost.** For 5 boards the DigiKey order is 25 lines. The ICs and connectors cost about the same
 as at LCSC. Passives cost a few cents more per line, plus the minimums. The SHT40 is about $1
 more than the AHT20.

@@ -33,7 +33,9 @@ fixed_parts:
   - {ref: J1,  what: USB-C,                 x: 9.16, y: 21.97, rot: -90, side: top, edge: left,   opening: {w: 9.5, h: 3.5}}
   - {ref: J3,  what: e-paper cable (8p PH), x: 84.5, y: 20.5,  rot: 90,  side: top, edge: right}
   - {ref: J4,  what: LED ring (3p XH),      x: 24.0, y: 9.55,  rot: 0,   side: top, edge: bottom, opening: {w: 10.0, h: TBD}}
-  - {ref: J2,  what: speaker (2p PH),       x: 76.3, y: 5.0,   rot: 0,   side: top}
+  # J2 = JST S2B-PH-SM4-TB, side entry, 5.5 high mated. The plug goes in toward the bottom edge and reaches
+  # about 1.5 past it, plus the wire bend: the case needs that room.
+  - {ref: J2,  what: speaker (2p PH side entry), x: 76.3, y: 5.0, rot: 0, side: top}
   - {ref: MK1, what: mic, bottom port,      x: 8.5,  y: 3.2,   rot: 0,   side: top}   # sealed path from the port hole to the case
   - {ref: MK2, what: mic 2 (DNP), bottom port, x: 40.0, y: 2.8, rot: 270, side: top}  # same gasket path; 31.5 mm from MK1
   - {ref: U6,  what: SHT40, needs a vent,   x: 52.6, y: 3.0,   rot: 0,   side: top}

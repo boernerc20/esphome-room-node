@@ -2153,7 +2153,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 111.76 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -2164,7 +2164,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 111.76 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -3231,7 +3231,7 @@
 				)
 			)
 		)
-		(property "DigiKey" "1276-1000-1-ND"
+		(property "DigiKey" "311-1344-1-ND"
 			(at 88.9 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -3242,7 +3242,7 @@
 				)
 			)
 		)
-		(property "MPN" "Samsung CL10B104KB8NNNC"
+		(property "MPN" "Yageo CC0603KRX7R9BB104"
 			(at 88.9 160.02 0)
 			(hide yes)
 			(show_name no)

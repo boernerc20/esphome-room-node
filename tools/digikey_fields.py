@@ -19,11 +19,12 @@ def group(refs, mpn, dk):
 
 
 # DigiKey API, 2026-12-09 (cut tape unless noted). See docs/decisions/0005-digikey-sourcing.md.
+# C1/C22, 0.1 uF, 1 uF, 22 uF and R12 changed 2026-12-28: the originals went to 0 stock.
 LINES = [
-    ('C1,C22', 'Samsung CL21A106KOQNNNG', '1276-CL21A106KOQNNNGCT-ND'),
-    ('C2,C5,C7,C9,C10,C21,C31,C40,C50,C12', 'Samsung CL10B104KB8NNNC', '1276-1000-1-ND'),
-    ('C3,C8', 'Samsung CL10A105KB8NNNC', '1276-1860-1-ND'),
-    ('C4,C6', 'Samsung CL21A226MPQNNNE', '1276-2910-1-ND'),
+    ('C1,C22', 'Murata GRM21BR61E106KA73L', '490-5523-1-ND'),
+    ('C2,C5,C7,C9,C10,C21,C31,C40,C50,C12', 'Yageo CC0603KRX7R9BB104', '311-1344-1-ND'),
+    ('C3,C8', 'Murata GRT188R61H105KE13D', '490-12330-1-ND'),
+    ('C4,C6', 'Murata GRM219R61C226ME15L', '490-9952-1-ND'),
     ('C11', 'Samsung CL10C101JB8NNNC', '1276-1008-1-ND'),
     ('C20,C30,C32', 'Panasonic EEE-FT1A221AP', 'P15084CT-ND'),
     ('D1', 'Lite-On LTST-C171GKT', '160-1423-1-ND'),
@@ -31,11 +32,11 @@ LINES = [
     ('R3,R4,R31', 'Yageo RC0603FR-0710KL', '311-10.0KHRCT-ND'),
     ('R6,R7,R8,R20', 'Panasonic ERJ-3EKF1003V', 'P100KHCT-ND'),
     ('R9,R10,R11,R13', 'Panasonic ERJ-3EKF33R0V', 'P33.0HCT-ND'),
-    ('R12', 'Yageo RC0603FR-071KL', '311-1.00KHRCT-ND'),
+    ('R12', 'Panasonic ERJ-3EKF1001V', 'P1.00KHCT-ND'),
     ('R30', 'Yageo RC0603FR-07470RL', '311-470HRCT-ND'),
     ('R40,R41', 'Yageo RC0603FR-074K7L', '311-4.70KHRCT-ND'),
     ('J1', 'GCT USB4085-GF-A', '2073-USB4085-GF-ACT-ND'),
-    ('J2', 'JST B2B-PH-SM4-TB(LF)(SN)', '455-B2B-PH-SM4-TBCT-ND'),
+    ('J2', 'JST S2B-PH-SM4-TB(LF)(SN)', '455-S2B-PH-SM4-TBCT-ND'),
     ('J3', 'JST S8B-PH-SM4-TB(LF)(SN)', '455-S8B-PH-SM4-TBCT-ND'),
     ('J4', 'JST S3B-XH-A-1(LF)(SN)', '455-S3B-XH-A-1-ND'),            # bulk
     ('MK1,MK2', 'TDK InvenSense ICS-43434', '1428-1066-1-ND'),
